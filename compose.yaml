@@ -1,0 +1,41 @@
+services:
+  api:
+    image: game-factory-ai:local
+    build: .
+    environment:
+      FACTORY_ORIGIN: ${FACTORY_ORIGIN:-http://127.0.0.1:4173}
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - factory:/var/lib/factory
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4173/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 20s
+      timeout: 4s
+      retries: 3
+    restart: unless-stopped
+  worker:
+    image: game-factory-ai:local
+    command: ["node","apps/worker/main.ts"]
+    depends_on:
+      api:
+        condition: service_healthy
+    network_mode: none
+    volumes:
+      - factory:/var/lib/factory
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 64
+    cpus: 1.0
+    restart: unless-stopped
+volumes:
+  factory:

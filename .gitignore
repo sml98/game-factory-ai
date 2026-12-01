@@ -1,0 +1,12 @@
+.tools/
+.audit-cache/
+node_modules/
+dist/
+.factory/
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite*
+playwright-report/
+test-results/
