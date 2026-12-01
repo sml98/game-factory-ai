@@ -1,5 +1,10 @@
 # Progresso em 30/11/2026
 
+## Atualização de 01/12/2026 · Publicação privada do Conclave
+
+- A pedido do operador, a build V3 foi publicada pelo Studio 0.748.0.7481526 como uma experiência nova para teste, com telefone habilitado e compartilhamento de dados para treino de IA desativado na criação. O Studio confirmou acesso restrito ao criador e aos colaboradores.
+- Mesh/Image APIs foram habilitadas apenas nessa experiência. A opção permaneceu ativa ao reabrir as configurações após salvar. O serviço oficial do Roblox confirmou o vínculo do place `111765164413992` com o universo `10780242018`. A execução em celular físico ainda está pendente. [Link para o teste privado](https://www.roblox.com/games/111765164413992).
+
 ## Atualização de 01/12/2026 · Vendaval V3 Conclave
 
 - A V2 foi preservada no tag Git `vendaval-v2`, no projeto anterior do painel e em um RBXL de recuperação com SHA-256 verificado. A auditoria atribuiu os saltos a reposicionamentos deliberados pelos portais e poderes, além da leitura do CFrame replicado pela câmera. O novo template tem simulação fixa, renderização interpolada e circuito de duas voltas.

@@ -53,7 +53,9 @@ O conversor preserva normais, UV, material, bind pose e pesos e baixa a resoluç
 
 `npm run assets:vendaval-v3 -- --download` restaura as fontes fixadas em cache, valida tamanho e SHA-256 e reconstrói os recursos. `npm run demo` usa o resultado versionado. Os créditos e a lista exata de arquivos estão no ZIP. [Manifesto e atribuições](../third-party/vendaval-v3/README.md).
 
-Em staging, o fluxo atual depende de **Allow Mesh / Image APIs** na experiência autorizada. A alternativa de importação nativa parte dos GLBs da fonte. Use **File → Import**, confira a escala, os ossos e os mapas e escolha o criador da experiência privada. Para uso persistente por outros jogadores, o criador precisa aceitar a criação das malhas e mapas sob a própria conta ou grupo e dar à experiência acesso a eles. Nenhum ID do SkyRally substitui essa permissão. O caminho de publicação e funcionamento com uma segunda conta está pendente. [Importador do Studio](https://create.roblox.com/docs/studio/importer).
+O Conclave tem uma experiência de teste publicada com acesso restrito ao proprietário e aos colaboradores, suporte a telefone e **Allow Mesh / Image APIs** habilitado. A entrada em um telefone físico e o acesso por uma segunda conta ainda precisam ser testados. [Abrir o teste privado](https://www.roblox.com/games/111765164413992).
+
+A alternativa de importação nativa parte dos GLBs da fonte. Use **File → Import**, confira a escala, os ossos e os mapas e escolha o criador da experiência privada. Para uso persistente por outros jogadores, o criador precisa aceitar a criação das malhas e mapas sob a própria conta ou grupo e dar à experiência acesso a eles. Os IDs de assets hospedados pelo SkyRally têm permissões próprias. [Importador do Studio](https://create.roblox.com/docs/studio/importer).
 
 ## Limitações de aprovação
 
