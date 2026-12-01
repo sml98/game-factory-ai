@@ -25,6 +25,13 @@ function Dragon.create(parent: Instance, id: string, style: string, appearance: 
 	local shapes: {Shape} = {}
 	local model = Instance.new("Model")
 	model.Name = id
+	model:SetAttribute("VendavalStyle", style)
+	model:SetAttribute("VendavalColor", appearance.primary)
+	model:SetAttribute("VendavalAccent", appearance.accent)
+	model:SetAttribute("VendavalTemperament", appearance.personality)
+	for _, slot in {"skin", "horns", "wings", "tail"} do
+		model:SetAttribute("Vendaval_" .. slot, appearance.slots[slot])
+	end
 
 	local function mesh(name: string, size: Vector3, offset: CFrame, color: Color3, kind: string?, wing: number?, tail: number?, head: boolean?): BasePart
 		local piece: BasePart

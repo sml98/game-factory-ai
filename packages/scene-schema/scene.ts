@@ -1,5 +1,7 @@
 export const materials = ['SmoothPlastic', 'Grass', 'Concrete', 'Wood', 'Neon', 'Slate', 'Sand', 'Glass'] as const
 export type Material = typeof materials[number]
+export const sceneMeshAssets = ['arch', 'tower', 'roof', 'rocks', 'cave'] as const
+export type SceneMeshAsset = typeof sceneMeshAssets[number]
 export type Vec3 = [number, number, number]
 export type Part = {
   id: string
@@ -14,6 +16,7 @@ export type Part = {
   anchored: boolean
   canCollide: boolean
   transparency: number
+  asset?: SceneMeshAsset
 }
 export type Group = { id: string; parentId: string | null; type: 'Folder'; name: string }
 export type SceneObject = Part | Group
@@ -47,7 +50,7 @@ export function validateScene(input: unknown): Scene {
   for (const [index, raw] of objects.entries()) {
     const label = 'Objeto ' + (index + 1)
     const base = ['id', 'parentId', 'type', 'name']
-    const object = record(raw, raw?.type === 'Folder' ? base : [...base, 'position', 'rotation', 'size', 'color', 'material', 'anchored', 'canCollide', 'transparency'], label)
+    const object = record(raw, raw?.type === 'Folder' ? base : [...base, 'position', 'rotation', 'size', 'color', 'material', 'anchored', 'canCollide', 'transparency', 'asset'], label)
     if (typeof object.id !== 'string' || !idPattern.test(object.id) || byId.has(object.id)) return fail(label + ' tem ID inválido ou repetido.')
     if (object.parentId !== null && (typeof object.parentId !== 'string' || !idPattern.test(object.parentId))) fail(label + ' tem pai inválido.')
     if (!isName(object.name)) return fail(label + ' tem nome inválido.')
@@ -61,6 +64,8 @@ export function validateScene(input: unknown): Scene {
       if (!materials.includes(object.material as Material)) fail(label + ' tem material inválido.')
       if (typeof object.anchored !== 'boolean' || typeof object.canCollide !== 'boolean') fail(label + ' tem propriedades físicas inválidas.')
       if (typeof object.transparency !== 'number' || !Number.isFinite(object.transparency) || object.transparency < 0 || object.transparency > 1) fail(label + ' tem transparência inválida.')
+      if (object.asset !== undefined && (object.type !== 'Part' || !sceneMeshAssets.includes(object.asset as SceneMeshAsset) ||
+        object.canCollide !== false || object.anchored !== true)) fail(label + ' tem um modelo decorativo incompatível.')
     }
     byId.set(object.id, object as SceneObject)
   }

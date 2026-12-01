@@ -8,6 +8,8 @@ local ContextActionService = game:GetService("ContextActionService")
 local shared = ReplicatedStorage:WaitForChild("VendavalShared")
 local Catalog = require(shared.Catalog)
 local Dragon = require(shared.Dragon)
+local VendorVisuals = require(shared.VendorVisuals)
+local Spring = require(shared.Spring)
 local runtime = ReplicatedStorage:WaitForChild("VendavalRuntime")
 local command = runtime:WaitForChild("Command") :: RemoteEvent
 local movement = runtime:WaitForChild("Movement") :: RemoteEvent
@@ -101,10 +103,19 @@ viewport.LightColor = Color3.fromRGB(244, 226, 211)
 viewport.LightDirection = Vector3.new(-0.75, -1, -0.66)
 viewport.Parent = viewPanel
 local camera = Instance.new("Camera")
-camera.FieldOfView = 43
+camera.FieldOfView = 38
 camera.Parent = viewport
-camera.CFrame = CFrame.lookAt(Vector3.new(15, 7, -18), Vector3.new(0, 0.15, 0))
 viewport.CurrentCamera = camera
+local function framePreview()
+	local dimension = viewport.AbsoluteSize
+	local ratio = if dimension.Y > 0 then math.max(0.35, dimension.X / dimension.Y) else 1
+	local half = math.rad(camera.FieldOfView) / 2
+	local distance = 13.2 / math.sin(math.min(half, math.atan(math.tan(half) * ratio)))
+	local target = Vector3.new(0, 0.2, 0)
+	camera.CFrame = CFrame.lookAt(target + Vector3.new(12, 6, -18).Unit * math.clamp(distance, 24, 76), target)
+end
+framePreview()
+viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(framePreview)
 local world = Instance.new("WorldModel")
 world.Parent = viewport
 local dragonTitle = label(viewPanel, "", 17, ink, true)
@@ -168,11 +179,39 @@ local tab = "Corrida"
 local selectedSlot = "skill"
 local selectedItem: Catalog.Item? = nil
 local preview: Dragon.Rig? = nil
+local previewChange = 0
+local cameraSpring = Spring.new(Vector3.zero)
+cameraSpring.Speed = 15
+cameraSpring.Damper = 0.96
+local looking = Spring.new(Vector3.zero)
+looking.Speed = 16
+looking.Damper = 1
 local race: any = nil
 local lastSend = 0
 local pressed = {} :: {[string]: boolean}
 local requested = false
 local queueLabel: TextLabel? = nil
+local visibleGate = 0
+local portalParts = {} :: {[number]: {BasePart}}
+local course = workspace:WaitForChild("FactoryScene")
+for _, part in course:GetDescendants() do
+	if part:IsA("BasePart") then
+		local number = tonumber(string.match(part.Name, "^Gate(%d%d)"))
+		if number then
+			local group = portalParts[number] or {}
+			table.insert(group, part)
+			portalParts[number] = group
+		end
+	end
+end
+local function highlightGate(index: number)
+	if index == visibleGate then return end
+	visibleGate = index
+	for number, parts in portalParts do
+		local opacity = if index == 0 or number == index then 0 elseif number == index + 1 then 0.48 else 1
+		for _, part in parts do part.LocalTransparencyModifier = opacity end
+	end
+end
 local order = 0
 local paletteTabs = {"skill", "power", "skin", "horns", "wings", "tail", "trail", "kit"}
 local slotTitles = {skill = "Habilidades", power = "Poderes", skin = "Escamas", horns = "Chifres", wings = "Asas", tail = "Caudas", trail = "Rastros", kit = "Kits"}
@@ -222,6 +261,8 @@ local function wide(copy: string, action: () -> (), primary: boolean?): TextButt
 end
 
 local function showDragon()
+	previewChange += 1
+	local version = previewChange
 	if preview then preview.model:Destroy(); preview = nil end
 	if not state or not state.dragons[state.active] then return end
 	local dragon = table.clone(state.dragons[state.active])
@@ -235,7 +276,16 @@ local function showDragon()
 			for _, id in item.grants do dragon.slots[Catalog.byId[id].slot] = id end
 		else dragon.slots[item.slot] = item.id end
 	end
-	preview = Dragon.create(world, "Preview", state.active, dragon, true)
+	local style = state.active
+	preview = Dragon.create(world, "Preview", style, dragon, true)
+	task.spawn(function()
+		local licensed = VendorVisuals.dragon(world, "PreviewLicensed", style, dragon)
+		if not licensed then return end
+		if previewChange ~= version then licensed.model:Destroy(); return end
+		if preview then preview.model:Destroy() end
+		preview = licensed
+		licensed.pose(CFrame.identity, os.clock(), 0, false)
+	end)
 	dragonTitle.Text = dragon.name
 	local styleLabel = state.active
 	for _, style in Catalog.styles do if style.id == state.active then styleLabel = style.label; break end end
@@ -411,6 +461,7 @@ updates.OnClientEvent:Connect(function(kind, payload)
 	elseif kind == "status" then message.Text = payload
 	elseif kind == "ride-start" then
 		race = payload
+		highlightGate(1)
 		hangar.Visible = false
 		raceHud.Visible = true
 		exit.Visible = true
@@ -419,6 +470,7 @@ updates.OnClientEvent:Connect(function(kind, payload)
 		tip.Text = "Atravesse um dos três portais de cada etapa."
 		controls(true)
 	elseif kind == "telemetry" then
+		highlightGate(payload.gate)
 		timing.Text = ("%.2f s   ·   Portal %d/%d   ·   %d studs/s"):format(payload.time, payload.gate, if race then race.gates else 8, math.round(payload.speed))
 		if payload.lane == "miss" then
 			tip.Text = "Portal perdido. Você voltou à entrada."
@@ -430,6 +482,7 @@ updates.OnClientEvent:Connect(function(kind, payload)
 		else tip.Text = "Poder pronto · Espaço ou toque em Poder" end
 	elseif kind == "ride-end" then
 		race = nil
+		highlightGate(0)
 		controls(false)
 		hangar.Visible = true
 		raceHud.Visible = false
@@ -457,7 +510,7 @@ hangar:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	end
 end)
 
-RunService.RenderStepped:Connect(function(dt)
+RunService.RenderStepped:Connect(function()
 	if race then
 		local model = mounts:FindFirstChild(tostring(player.UserId))
 		local root = if model and model:IsA("Model") then model.PrimaryPart else nil
@@ -465,10 +518,12 @@ RunService.RenderStepped:Connect(function(dt)
 		if root and worldCamera then
 			local position = root.Position
 			local look = root.CFrame.LookVector
-			local behind = position - look * 24 + Vector3.new(0, 9, 0)
-			local cameraTarget = CFrame.lookAt(behind, position + look * 30 + Vector3.new(0, 1.5, 0))
-			if ((worldCamera.CFrame.Position - behind).Magnitude > 80) then worldCamera.CFrame = cameraTarget
-			else worldCamera.CFrame = worldCamera.CFrame:Lerp(cameraTarget, math.min(1, dt * 13)) end
+			local behind = position - look * 29 + Vector3.new(0, 9.5, 0)
+			local focus = position + look * 25 + Vector3.new(0, 0.5, 0)
+			local teleport = (worldCamera.CFrame.Position - behind).Magnitude > 67
+			cameraSpring:SetTarget(behind, teleport)
+			looking:SetTarget(focus, teleport)
+			worldCamera.CFrame = CFrame.lookAt(cameraSpring.Position, looking.Position)
 		end
 		local now = os.clock()
 		if now >= lastSend + 0.062 then

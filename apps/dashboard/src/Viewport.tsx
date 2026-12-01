@@ -3,11 +3,35 @@ import type { ReactNode } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
-import { MathUtils, Vector3 } from 'three'
+import { BufferGeometry, Color, Float32BufferAttribute, MathUtils, SRGBColorSpace, Vector3 } from 'three'
 import type { Mesh } from 'three'
-import type { Part, Scene, Vec3 } from '../../../packages/scene-schema/scene.ts'
+import type { Part, Scene, SceneMeshAsset, Vec3 } from '../../../packages/scene-schema/scene.ts'
+import assets from '../../../library/templates/vendaval-environment.json'
 
 export type Transform = 'translate' | 'rotate' | 'scale'
+
+const assetGeometries = new Map<SceneMeshAsset, BufferGeometry>()
+function assetGeometry(id: SceneMeshAsset) {
+  const cached = assetGeometries.get(id)
+  if (cached) return cached
+  const asset = assets[id]
+  const position: number[] = []
+  const colors: number[] = []
+  for (const [a, b, c, colorIndex] of asset.triangles) {
+    const [red, green, blue] = asset.palette[colorIndex]
+    const color = new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace)
+    for (const vertex of [a, b, c]) {
+      position.push(...asset.positions.slice(vertex * 3, vertex * 3 + 3))
+      colors.push(color.r, color.g, color.b)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  geometry.computeVertexNormals()
+  assetGeometries.set(id, geometry)
+  return geometry
+}
 
 function sceneFrame(scene: Scene) {
   const pieces = scene.scene.objects.filter((item): item is Part => item.type !== 'Folder')
@@ -121,8 +145,8 @@ function View({ scene, selection, mode, snap, ortho, select, update }: {
       return <mesh key={item.id} ref={mesh => { if (mesh) meshes.current.set(item.id, mesh); else meshes.current.delete(item.id) }}
         position={item.position} rotation={[...item.rotation.map(MathUtils.degToRad), 'XYZ'] as [number, number, number, 'XYZ']} scale={item.size}
         castShadow receiveShadow onClick={event => { event.stopPropagation(); select(item.id, event.shiftKey) }}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={item.color} emissive={active || item.material === 'Neon' ? item.color : '#000000'}
+        {item.asset ? <primitive attach="geometry" object={assetGeometry(item.asset)} /> : <boxGeometry args={[1, 1, 1]} />}
+        <meshStandardMaterial color={item.color} vertexColors={Boolean(item.asset)} emissive={active || item.material === 'Neon' ? item.color : '#000000'}
           emissiveIntensity={active ? 0.68 : item.material === 'Neon' ? 0.45 : 0}
           transparent={item.transparency > 0} opacity={1 - item.transparency} roughness={item.material === 'Glass' ? 0.18 : 0.82} />
       </mesh>

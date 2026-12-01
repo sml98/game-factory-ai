@@ -1,5 +1,11 @@
 # Progresso em 30/11/2026
 
+## Atualização de 01/12/2026 · Cenários e dragões com assets licenciados
+
+- Dois dragões animados de Quaternius e cinco modelos de cenário de Kenney em CC0 foram reaproveitados. A câmera usa Spring do NevermoreEngine, sob licença MIT. O conversor gera a geometria para o editor e o Studio, e o pacote Rojo preserva os créditos, as licenças e os modelos de origem. [Créditos](third-party/vendaval/README.md).
+- A pista passou de 182 para 400 objetos, com fortaleza, cristais, cascatas, ilha oca e templo. O portal atual e o próximo recebem destaque durante o voo. A revisão 2 foi salva no painel local. O worker compilou o RBXL e o download autenticado retornou HTTP 200 e o mesmo SHA-256 do RBXL do demo.
+- Em Windows com Node 24.22.3, passaram `npm run check`, `npm test` (7 testes), `npm run test:browser` (Edge) e `npm run demo`. Rojo 7.7.1, Lune 0.11.2 e Luau 0.748 verificaram 400 objetos em RBXL e RBXLX e completaram as três rotas. Roblox Studio 0.748.0.7481526 confirmou malhas no estábulo, no cenário e em voo e concluiu uma ranqueada local com dois clientes. A renderização publicada com Mesh/Image APIs, o DataStore real e os passes permanecem pendentes de staging autorizado.
+
 ## Atualização de 01/12/2026 · Dragões do Vendaval
 
 - Novo template com corrida aérea, treino, ranqueada no mesmo servidor, três montarias personalizáveis, economia de fichas e configuração de passes individuais e em kit. Os passes estão desativados na build entregue.
@@ -21,7 +27,7 @@
 - Ausência de credenciais Roblox e de um universe/place privado autorizado. Publicação, Luau remoto, teste humano no Roblox e validação de DataStore real ainda pendentes.
 - Docker e WSL indisponíveis neste Windows. Compose Linux e workflow GitHub preparados, ainda sem execução. Nenhum serviço em nuvem contratado ou publicado.
 - Ainda faltam um catálogo rico de componentes auditados, importação Roblox/3D, migrations de schema, backend multi-instância, chat de agente com streaming e autocorreção, monetização em Robux, analytics e teste multiplayer. Consulte [o plano](docs/IMPLEMENTATION_PLAN.md).
-- SQLite em volume único substitui PostgreSQL durante a primeira implantação. O agente OpenAI integrado fica desativado por padrão. Nenhum asset externo foi incorporado.
+- SQLite em volume único substitui PostgreSQL durante a primeira implantação. O agente OpenAI integrado fica desativado por padrão.
 
 ## Reproduzir
 

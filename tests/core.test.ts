@@ -105,11 +105,13 @@ test('Vendaval compiles and rejects a checkpoint moved off its route plane', asy
   const dir = await mkdtemp(join(tmpdir(), 'factory-vendaval-'))
   try {
     const scene = generateScene('Dragões do Vendaval', 'vendaval')
+    assert.ok(scene.scene.objects.some(item => item.type === 'Part' && item.asset === 'arch'))
     const logs: string[] = []
     await compile({ scene, template: 'vendaval', folder: dir, format: 'rbxl' }, line => logs.push(line))
     assert.ok(logs.some(line => line.includes('8 portais nas três rotas')))
     const exported = unzipSync(await exportProject(scene, 'vendaval'))
     assert.ok(exported['src/shared/Dragon.luau'] && exported['src/server/CommerceConfig.luau'])
+    assert.ok(exported['third-party/vendaval/dragon-evolved.glb'] && exported['third-party/vendaval/SPRING-LICENSE.txt'])
     const marker = scene.scene.objects.find(item => item.name === 'Gate01High')
     assert.ok(marker && marker.type !== 'Folder')
     marker.position[2] -= 1

@@ -5,7 +5,7 @@ import { makeVendavalScene } from './vendaval-map.ts'
 export const templates = [
   { id: 'blank', title: 'Cena inicial', description: 'Base e ponto de entrada para um projeto original.', category: 'Template', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
   { id: 'animal', title: 'Animal Evolution City', description: 'Praça, treinamento, loja de acessórios e pátio desbloqueável.', category: 'Jogo', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
-  { id: 'vendaval', title: 'Dragões do Vendaval', description: 'Corrida aérea entre ilhas, três rotas, estábulo personalizável e disputa ranqueada.', category: 'Jogo', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
+  { id: 'vendaval', title: 'Dragões do Vendaval', description: 'Corrida aérea entre ilhas, três rotas, estábulo personalizável e disputa ranqueada.', category: 'Jogo', author: 'Game Factory AI', version: '1.1', origin: 'Jogo original com modelos de Quaternius e Kenney', license: 'Assets CC0 e código MIT' },
 ] as const
 export type TemplateId = (typeof templates)[number]['id']
 

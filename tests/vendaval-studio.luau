@@ -5,6 +5,7 @@ local rs = game:GetService("ReplicatedStorage")
 local shared = assert(rs:FindFirstChild("VendavalShared"))
 local Flight = require(shared.Flight)
 assert(Flight.cooldown == 7)
+assert(require(shared.AssetMeshes).dragons["dragon-evolved"].duration > 0)
 local Dragon = require(shared.Dragon)
 local checkModel = Instance.new("Folder")
 checkModel.Parent = workspace
@@ -33,6 +34,7 @@ local finished = false
 local function finish(value)
 	if finished then return end
 	finished = true
+	print("VENDAVAL_STUDIO_SERVIDOR", value)
 	studio:EndTest(value)
 end
 report.OnServerEvent:Connect(function(player, value)
@@ -43,7 +45,7 @@ report.OnServerEvent:Connect(function(player, value)
 	if count == 2 then finish("VENDAVAL_RANQUEADA_STUDIO_OK") end
 end)
 report.Parent = runtime
-task.delay(76, function() finish("ERRO: prazo da ranqueada excedido") end)
+task.delay(125, function() finish("ERRO: prazo da ranqueada excedido") end)
 ]]
 server.Parent = game:GetService("ServerScriptService")
 
@@ -58,11 +60,13 @@ local report = runtime:WaitForChild("SmokeReport", 15)
 local ranked = false
 local profileReady = false
 local rideOpened = false
+local mountedArt = false
 local finishSeen = false
 local completed = false
 local function fail(reason)
 	if completed then return end
 	completed = true
+	warn("VENDAVAL_STUDIO_CLIENTE", reason)
 	report:FireServer("ERRO: " .. reason)
 end
 updates.OnClientEvent:Connect(function(kind, data)
@@ -74,10 +78,17 @@ updates.OnClientEvent:Connect(function(kind, data)
 	elseif kind == "ride-start" then
 		if data.ranked ~= true or data.gates ~= 8 then fail("largada inválida"); return end
 		rideOpened = true
+		task.spawn(function()
+			local art = workspace:FindFirstChild("VendavalLocalArt")
+			local visual = art and art:WaitForChild("Dragon-" .. tostring(player.UserId), 12)
+			mountedArt = visual ~= nil and visual:FindFirstChild("QuaterniusDragon") ~= nil
+			if mountedArt then print("VENDAVAL_MALHA_VOO_OK") end
+		end)
 	elseif kind == "ride-end" then
 		if not data.time or data.time < 20000 or data.time >= 54000 then fail("tempo de conclusão inválido"); return end
 		finishSeen = true
 	elseif kind == "result" then
+		if not mountedArt then fail("dragão animado ausente durante o voo"); return end
 		if not rideOpened or not finishSeen or #data.board ~= 2 or not data.place then
 			fail("classificação incompleta"); return
 		end
@@ -93,6 +104,14 @@ repeat
 	task.wait(0.5)
 until profileReady or completed or os.clock() >= deadline
 if not profileReady then fail("perfil indisponível"); return end
+local art = workspace:WaitForChild("VendavalLocalArt", 20)
+local viewport = ui:FindFirstChildWhichIsA("ViewportFrame", true)
+local artDeadline = os.clock() + 19
+repeat task.wait(0.15)
+until (viewport:FindFirstChild("QuaterniusDragon", true) and art and art:FindFirstChildWhichIsA("MeshPart")) or os.clock() >= artDeadline
+if not viewport:FindFirstChild("QuaterniusDragon", true) then fail("dragão do Quaternius não renderizado no estábulo"); return end
+if not art or not art:FindFirstChildWhichIsA("MeshPart") then fail("malhas do cenário ausentes no cliente"); return end
+print("VENDAVAL_MALHAS_CLIENTE_OK")
 task.wait(0.3)
 ranked = true
 command:FireServer("rank")
@@ -104,5 +123,6 @@ local ok, result = pcall(function()
 end)
 client:Destroy()
 server:Destroy()
+print("VENDAVAL_STUDIO_RESULTADO", ok, tostring(result))
 assert(ok and result == "VENDAVAL_RANQUEADA_STUDIO_OK", tostring(result))
 print(result)

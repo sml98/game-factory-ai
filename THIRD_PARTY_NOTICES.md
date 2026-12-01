@@ -1,6 +1,6 @@
 # Avisos de terceiros
 
-O código e os jogos externos avaliados em [auditoria](docs/REPOSITORY_AUDIT.md) não foram incluídos. Os templates são originais e usam primitivas e materiais do Roblox, sem IDs de modelos, imagens ou áudio de terceiros. Roblox é marca da Roblox Corporation.
+Os templates têm lógica de jogo própria. Dragões do Vendaval incorpora modelos e animações de Quaternius, peças de cenário de Kenney e o módulo de câmera Spring do NevermoreEngine. Os arquivos originais, as licenças, as fontes e os commits constam nos [créditos do Vendaval](third-party/vendaval/README.md). As demais referências avaliadas constam na [auditoria](docs/REPOSITORY_AUDIT.md). Roblox é marca da Roblox Corporation.
 
 | Projeto | Versão | Licença e fonte correspondente |
 | --- | --- | --- |

@@ -21,11 +21,15 @@ function properties(part: Part) {
     TopSurface: 'Smooth',
     BottomSurface: 'Smooth',
     ...(part.type === 'SpawnLocation' ? { Neutral: true, Duration: 0 } : {}),
+    ...(part.asset ? { Attributes: { VendavalAsset: { String: part.asset } } } : {}),
   }
 }
 
 export function makeRojoProject(scene: Scene, template: TemplateId) {
   validateScene(scene)
+  if (template !== 'vendaval' && scene.scene.objects.some(object => object.type !== 'Folder' && object.asset)) {
+    throw new Error('As malhas decorativas são exclusivas do template Vendaval.')
+  }
   const nodes = new Map<string | null, Tree>()
   const world = Object.assign(Object.create(null), { $className: 'Folder' }) as Tree
   nodes.set(null, world)
@@ -41,8 +45,18 @@ export function makeRojoProject(scene: Scene, template: TemplateId) {
     name: scene.scene.name,
     tree: {
       $className: 'DataModel',
-      Workspace: { $className: 'Workspace', FactoryScene: world },
-      Lighting: { $className: 'Lighting', $properties: { ClockTime: 14, Brightness: 2, Ambient: [0.48, 0.48, 0.55] } },
+      Workspace: {
+        $className: 'Workspace',
+        FactoryScene: world,
+        ...(template === 'vendaval' ? {
+          Terrain: { $className: 'Terrain', Clouds: { $className: 'Clouds', $properties: { Cover: 0.53, Density: 0.55, Color: [0.94, 0.95, 1] } } },
+        } : {}),
+      },
+      Lighting: template === 'vendaval' ? {
+        $className: 'Lighting',
+        $properties: { ClockTime: 15.3, Brightness: 2.5, Ambient: [0.46, 0.48, 0.62], OutdoorAmbient: [0.6, 0.67, 0.78] },
+        VendavalAtmosphere: { $className: 'Atmosphere', $properties: { Density: 0.225, Offset: 0.1, Color: [0.77, 0.84, 1], Decay: [0.56, 0.55, 0.68], Haze: 0.75, Glare: 0.08 } },
+      } : { $className: 'Lighting', $properties: { ClockTime: 14, Brightness: 2, Ambient: [0.48, 0.48, 0.55] } },
       ServerScriptService: { $className: 'ServerScriptService', $path: 'src/server' },
       ...(template !== 'blank' ? { StarterPlayer: { StarterPlayerScripts: { $path: 'src/client' } } } : {}),
       ...(template === 'vendaval' ? { ReplicatedStorage: { VendavalShared: { $path: 'src/shared' } } } : {}),

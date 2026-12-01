@@ -1,6 +1,6 @@
 # Dragões do Vendaval
 
-Corrida aérea com montarias entre ilhas flutuantes. Esta primeira versão tem uma pista, oito portais e três rotas por etapa. A cena JSON versionada contém os marcadores da corrida. A compilação valida o alinhamento e os limites dos portais.
+Corrida aérea com montarias entre ilhas flutuantes. A pista sai da Fortaleza do Ninho, passa por pilares de cristal e cascatas e atravessa as ruínas de uma ilha oca antes do templo da chegada. A cena JSON versionada contém o cenário com 400 objetos, oito portais e três rotas por etapa. A compilação valida o alinhamento e os limites dos portais.
 
 ## Jogar no Roblox Studio
 
@@ -11,6 +11,12 @@ Corrida aérea com montarias entre ilhas flutuantes. Esta primeira versão tem u
 5. Para testar a ranqueada no Studio, use **Servidor e Clientes** com dois clientes e entre na fila em ambos. As corridas ranqueadas suportam de 2 a 8 pessoas no mesmo servidor e usam pontuação por colocação relativa.
 
 O estilo Serpentino, o Colosso e o Asa-Larga têm silhuetas distintas. Cada um guarda nome, personalidade, cores, escamas, chifres, asas, cauda, rastro, habilidade e poder. A coleção tem prévia 3D, e habilidades e poderes podem ser experimentados no treino antes da compra. O servidor determina física, progresso, recarga, pontuação, desbloqueios e recompensas.
+
+## Modelos e câmera
+
+Os dragões usam dois modelos animados de Quaternius, com formas e cores ajustadas para os três estilos. A pista usa torres, arcos e rochas dos kits de Kenney. A câmera de perseguição usa o módulo Spring do NevermoreEngine. `npm run assets:vendaval` reconstrói as malhas usadas pelo editor e pelo Studio a partir dos GLBs versionados. O ZIP Rojo inclui os arquivos originais e os avisos de licença. [Créditos e fontes fixadas](../third-party/vendaval/README.md).
+
+Para exibir as malhas em uma experiência publicada, habilite Mesh/Image APIs na experiência de staging elegível. Se o cliente atingir o limite de memória para malhas editáveis, o jogo usa a geometria básica. [Requisitos de EditableMesh](https://create.roblox.com/docs/reference/engine/classes/EditableMesh).
 
 ## Progressão e Robux
 
@@ -23,6 +29,6 @@ Para habilitar vendas, crie os passes na própria experiência publicada de um a
 ## Evidências e limites
 
 - Na compilação, Lune valida o DataModel e simula as três rotas, recarga, regras de desbloqueio, equivalência dos poderes e rating. Os formatos RBXL e RBXLX, o ZIP Rojo e os logs são gerados por `npm run demo`.
-- O teste de navegador cria o template, chama o worker e verifica o log de validação do Vendaval. O harness `tests/vendaval-studio.luau` foi executado com a CLI oficial do Studio após autenticação. Ele construiu as três montarias, abriu o estábulo em dois clientes locais e conferiu a classificação da corrida. [CLI oficial do Studio](https://create.roblox.com/docs/studio/cli).
+- O teste de navegador cria o template, verifica a fortaleza no editor e chama o worker. No Studio, `tests/vendaval-studio.luau` construiu as três montarias, verificou as malhas do estábulo, do cenário e dos dragões em voo em dois clientes locais e conferiu a classificação da corrida. [CLI oficial do Studio](https://create.roblox.com/docs/studio/cli).
 - Em Studio, a progressão dura a sessão e há nomes sugeridos. Para nomes livres, o servidor depende da filtragem do Roblox. O backend usa DataStore com lease de sessão em uma experiência publicada. A persistência real, os passes, os controles em aparelho físico e o multiplayer em servidores publicados dependem da validação em staging. [Filtro de textos do Roblox](https://create.roblox.com/docs/ui/text-filtering).
 - A fila é por servidor. A primeira versão tem uma pista e ainda precisa de sessões com jogadores reais para ajustar os tempos das rotas, a câmera, a economia e a competitividade.

@@ -121,6 +121,7 @@ try {
     await expect(page.getByLabel('Nome do projeto')).toHaveValue('Dragões do Vendaval')
     await page.getByRole('button', { name: 'Criar projeto' }).click()
     await expect(page.getByRole('heading', { name: 'Dragões do Vendaval' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Fortaleza do Ninho', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Compilação', exact: true }).click()
     await page.getByRole('button', { name: 'Compilar', exact: true }).click()
     const vendavalBuild = page.getByRole('row').filter({ hasText: 'Dragões do Vendaval' })

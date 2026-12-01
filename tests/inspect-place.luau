@@ -29,6 +29,7 @@ local function verify(object)
 		assert(item.Material.Name == object.material, "Material divergente")
 		assert(item.Anchored == object.anchored and item.CanCollide == object.canCollide, "Física divergente")
 		assert(math.abs(item.Transparency - object.transparency) < 0.001, "Transparência divergente")
+		assert(item:GetAttribute("VendavalAsset") == object.asset, "Modelo decorativo divergente: " .. object.name)
 		local color = item.Color
 		for index, channel in {color.R, color.G, color.B} do
 			local offset = 2 * index
