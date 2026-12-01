@@ -1,5 +1,14 @@
 # Progresso em 30/11/2026
 
+## Atualização de 01/12/2026 · Vendaval V3 Conclave
+
+- A V2 foi preservada no tag Git `vendaval-v2`, no projeto anterior do painel e em um RBXL de recuperação com SHA-256 verificado. A auditoria atribuiu os saltos a reposicionamentos deliberados pelos portais e poderes, além da leitura do CFrame replicado pela câmera. O novo template tem simulação fixa, renderização interpolada e circuito de duas voltas.
+- O HEAD público do SkyRally examinado foi `4e1a95797d6f7a207ec57c901d6961643252fec9`. Quatro módulos MIT, dois rigs de Waku Worldwide, dois modelos de cenário, nove ícones e oito gravações CC BY 4.0 foram reutilizados ou preparados. European Dragon de Regina Cachoa completa o trio de montarias. Os avisos de crédito e o manifesto de origem acompanham o projeto.
+- Rojo 7.7.1, Lune 0.11.2, Luau 0.748 e Node 24.22.3 validaram 433 objetos em RBXL e RBXLX. Na simulação, o percurso de 20 passagens terminou em 53,95 s e o ensaio verificou pouso, recuperação sem salto de posição e varredura de colisão. O download autenticado pelo worker retornou HTTP 200 com o mesmo SHA-256 do demo.
+- Passaram `npm run check`, `npm test` (7 testes), `npm run build`, `npm run demo` e `npm run test:browser` no Edge. O teste de navegador criou e compilou os templates V2 e V3 pela fila. O build web manteve os avisos de tamanho de chunk e das diretivas do Lucide.
+- Roblox Studio 0.748.0.7481526 executou o RBXL `c9aee3626d08adfadcc68aa41e261d8db38c3412473f69a4031b5557e6b0e243` com dois clientes. Os dois confirmaram três modelos PBR no santuário, movimento dos ossos em voo, 20 passagens, recebimento de eventos de habilidade, resultados, fichas e retorno. A captura do circuito foi gravada durante esse teste. A rodada anterior expôs um erro no tempo de disparo do teste, corrigido fazendo o harness aguardar a largada do servidor.
+- Restam revisão humana de controle, conforto de câmera, direção de arte, animações dedicadas, equilíbrio das nove habilidades e teste em celular físico. O áudio completo, o DataStore remoto, a classificação global, as vendas e o teste em experiência privada dependem de staging autorizado. [Auditoria, recursos e instruções](docs/VENDAVAL-V3.md).
+
 ## Atualização de 01/12/2026 · Cenários e dragões com assets licenciados
 
 - Dois dragões animados de Quaternius e cinco modelos de cenário de Kenney em CC0 foram reaproveitados. A câmera usa Spring do NevermoreEngine, sob licença MIT. O conversor gera a geometria para o editor e o Studio, e o pacote Rojo preserva os créditos, as licenças e os modelos de origem. [Créditos](third-party/vendaval/README.md).

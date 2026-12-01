@@ -6,7 +6,9 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import { BufferGeometry, Color, Float32BufferAttribute, MathUtils, SRGBColorSpace, Vector3 } from 'three'
 import type { Mesh } from 'three'
 import type { Part, Scene, SceneMeshAsset, Vec3 } from '../../../packages/scene-schema/scene.ts'
-import assets from '../../../library/templates/vendaval-environment.json'
+import originalAssets from '../../../library/templates/vendaval-environment.json'
+import conclaveAssets from '../../../library/templates/vendaval-v3-environment.json'
+const assets = { ...originalAssets, ...conclaveAssets }
 
 export type Transform = 'translate' | 'rotate' | 'scale'
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import type { Scene } from '../../packages/scene-schema/scene.ts'
 import type { TemplateId } from '../../library/templates/catalog.ts'
 import { validateVendavalCourse } from '../../library/templates/vendaval-map.ts'
+import { validateVendavalV3Course } from '../../library/templates/vendaval-v3-map.ts'
 import { makeRojoProject } from './rojo.ts'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -37,6 +38,7 @@ export const artifactName = (format: BuildFormat) => 'game.' + format
 
 export async function compile(options: { scene: Scene; template: TemplateId; folder: string; format: BuildFormat }, log: (message: string) => void = console.log) {
   if (options.template === 'vendaval') validateVendavalCourse(options.scene)
+  if (options.template === 'vendaval-v3') validateVendavalV3Course(options.scene)
   const folder = resolve(options.folder)
   const source = join(folder, 'source')
   await mkdir(source, { recursive: true })
@@ -61,6 +63,7 @@ export async function compile(options: { scene: Scene; template: TemplateId; fol
   log(await runTool('lune', ['run', join(root, 'tests', 'inspect-place.luau'), join(folder, temp), options.template, join(source, 'scene.json')], source))
   if (options.template === 'animal') log(await runTool('lune', ['run', join(root, 'tests', 'economy.luau')], source))
   if (options.template === 'vendaval') log(await runTool('lune', ['run', join(root, 'tests', 'vendaval.luau'), join(source, 'scene.json')], source))
+  if (options.template === 'vendaval-v3') log(await runTool('lune', ['run', join(root, 'tests', 'vendaval-v3.luau'), join(source, 'scene.json')], source))
   const bytes = await readFile(join(folder, temp))
   const result = { file: artifact, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
   await rename(join(folder, temp), join(folder, artifact))

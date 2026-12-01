@@ -60,6 +60,14 @@ elseif template == "vendaval" then
 			assert(world:FindFirstChild(string.format("Gate%02d", index) .. route, true):IsA("Part"))
 		end
 	end
+elseif template == "vendaval-v3" then
+	local shared = model:GetService("ReplicatedStorage"):FindFirstChild("VendavalV3Shared")
+	assert(shared and shared:FindFirstChild("Flight") and shared:FindFirstChild("Models"))
+	assert(server:FindFirstChild("Race"):IsA("Script"))
+	local art = shared:FindFirstChild("Art")
+	for _, species in {"fire", "ice", "storm", "Icons"} do assert(art:FindFirstChild(species):IsA("ModuleScript")) end
+	assert(world:FindFirstChild("V3Spawn", true):IsA("SpawnLocation"))
+	assert(world:FindFirstChild("Obstáculos de pedra", true):IsA("Folder"))
 else
 	assert(server:FindFirstChild("Welcome"):IsA("Script"))
 end

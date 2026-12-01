@@ -1,0 +1,158 @@
+{
+  "skyrally": "4e1a95797d6f7a207ec57c901d6961643252fec9",
+  "europeanMirror": "da7af50bca493e2208e1ba06c18d30e61d486a1c",
+  "files": [
+    {
+      "file": "sky-files/assets/models/bosses/dino_boss/anim/out/anim.glb",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/models/bosses/dino_boss/anim/out/anim.glb",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 8808876,
+      "sha256": "4df26c12f2d57520bf68b4a6a4e00b0bc1f15e2ce4125885e358681c49cde5e3"
+    },
+    {
+      "file": "sky-files/assets/models/vehicles_v4/void_dragon/anim/export/anim.glb",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/models/vehicles_v4/void_dragon/anim/export/anim.glb",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 5066048,
+      "sha256": "30698c83406a4bd8db6993740acafe222032cbc662a349a4d87e88a903c05e48"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_boom_bomb.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_boom_bomb.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 45515,
+      "sha256": "a7e3e76623d903df062db79240a06b24f2dd593b9ef5a0ad747c7cda6dec3320"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_rocket_rush.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_rocket_rush.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 53029,
+      "sha256": "6f4d9ddfd9309de085de9fab7beaef1b6960495d7d396f508b2836778962a1f7"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_golden_wings.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_golden_wings.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 52319,
+      "sha256": "8004b90f74ceae48547dd0d20a734ca9414bc4f20be293159904a8918e3a5e7a"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_frost_shot.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_frost_shot.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 82367,
+      "sha256": "55f6725cd59cd8f9823b7f35ae9e320a6efa739e32e69426c4201b8b1610210e"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_bubble_guard.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_bubble_guard.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 81393,
+      "sha256": "a439be002274802eca51bff5068c017dd6ebe453dd29f8349c73c3147785cadd"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_orbit_missiles.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_orbit_missiles.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 61167,
+      "sha256": "c6770486075be77461a3fb3a912bb5f12c47686ea78024066d803c81c54bf9c4"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_storm_bolt.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_storm_bolt.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 52805,
+      "sha256": "c2597d21ea390bd0c9777c9f8b5b89a306e685e790bfd64a29de1e7598ec4b1e"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_spring.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_spring.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 73576,
+      "sha256": "c60e91e91de29af099bbe115046d30094c6128853b4be782fe66cfcd9debad21"
+    },
+    {
+      "file": "sky-files/assets/ui/v2/icons/item_coin_burst.png",
+      "url": "https://raw.githubusercontent.com/retrospec13/skyrally-public/4e1a95797d6f7a207ec57c901d6961643252fec9/assets/ui/v2/icons/item_coin_burst.png",
+      "credit": "Waku Worldwide",
+      "license": "CC-BY-4.0",
+      "bytes": 92025,
+      "sha256": "5de5c8a76412dda122ac9013dee74a689afe8752ad421fc782b6c3c940c83e3f"
+    },
+    {
+      "file": "european/scene.gltf",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/scene.gltf",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 2165384,
+      "sha256": "8335c176dcb72fe40ef850bd5077d64ef6835d883ddac761f0b6b7f834dede33"
+    },
+    {
+      "file": "european/scene.bin",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/scene.bin",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 5026984,
+      "sha256": "3ac090f2ec43cd638e141591441e3f67c06131d0171212432fe6ea44107907c6"
+    },
+    {
+      "file": "european/textures/Low_Poly_Bake_baseColor.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Low_Poly_Bake_baseColor.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 7374340,
+      "sha256": "49b281652145581e14e15cfc728ccda0a5202bdb4bf36aba2f3a84f07bbcf97c"
+    },
+    {
+      "file": "european/textures/Low_Poly_Bake_normal.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Low_Poly_Bake_normal.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 7387092,
+      "sha256": "94ed4301c8d8ce96fd940f1441ac76e691dfd375c933d0cbebe6f7c6dcf43754"
+    },
+    {
+      "file": "european/textures/Low_Poly_Bake_metallicRoughness.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Low_Poly_Bake_metallicRoughness.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 2581141,
+      "sha256": "edbf94bc0fdf47f497a5127466b1ef16479c085e5a6a30c53907537957f82400"
+    },
+    {
+      "file": "european/textures/Material.001_baseColor.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Material.001_baseColor.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 2090438,
+      "sha256": "a5b077455b2b8e6efcfbefa118848b947584e46c8ee4c01751d44a654d9bd572"
+    },
+    {
+      "file": "european/textures/Material.002_baseColor.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Material.002_baseColor.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 2221252,
+      "sha256": "9f1f5ba5ec0f864318ad67f6bc5face49838cc026820538cd621cf02c3d5bb98"
+    },
+    {
+      "file": "european/textures/Material.003_baseColor.png",
+      "url": "https://huggingface.co/datasets/fernandotonon/QtMeshEditor-motion-corpus/resolve/da7af50bca493e2208e1ba06c18d30e61d486a1c/raw/sketchfab/European_Dragon_82f393a2/textures/Material.003_baseColor.png",
+      "credit": "Regina Cachoa (Nonexistent 101)",
+      "license": "CC-BY-4.0",
+      "bytes": 840691,
+      "sha256": "3f0f76b8e900731e525aa86a4e0ad5b259b1ecb1c91136eb239dcaf71cd56bfe"
+    }
+  ]
+}

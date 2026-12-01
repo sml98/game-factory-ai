@@ -15,10 +15,14 @@ export async function exportProject(scene: Scene, template: TemplateId) {
   for (const location of await readdir(source, { recursive: true })) {
     if (location.endsWith('.luau')) files['src/' + location.replaceAll('\\', '/')] = await readFile(join(source, location))
   }
-  if (template === 'vendaval') {
-    const library = join(root, 'third-party', 'vendaval')
-    for (const artifact of await readdir(library, { withFileTypes: true })) {
-      if (artifact.isFile()) files['third-party/vendaval/' + artifact.name] = await readFile(join(library, artifact.name))
+  if (template === 'vendaval' || template === 'vendaval-v3') {
+    for (const catalog of template === 'vendaval' ? ['vendaval'] : ['vendaval', 'vendaval-v3']) {
+      const library = join(root, 'third-party', catalog)
+      for (const location of await readdir(library, { recursive: true, withFileTypes: true })) {
+        if (!location.isFile()) continue
+        const path = join(location.parentPath, location.name)
+        files['third-party/' + catalog + '/' + path.slice(library.length + 1).replaceAll('\\', '/')] = await readFile(path)
+      }
     }
   }
   return zipSync(files)

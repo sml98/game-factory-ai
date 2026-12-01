@@ -1,0 +1,55 @@
+{
+  "credit": "Waku Worldwide",
+  "license": "CC-BY-4.0",
+  "commit": "4e1a95797d6f7a207ec57c901d6961643252fec9",
+  "files": [
+    {
+      "name": "count_beep",
+      "path": "assets/audio/sfx_v37/count_beep.ogg",
+      "sha256": "a1566cdaa44c1ff1d0475c300568d79459d734763e3adf516615879a1d436b94",
+      "duration_seconds": 0.4
+    },
+    {
+      "name": "go_beep",
+      "path": "assets/audio/sfx_v37/go_beep.ogg",
+      "sha256": "0ecb497261b04bb540b526f2be4580db482c929ecb65ed537f9812dcbdf419d3",
+      "duration_seconds": 1.0
+    },
+    {
+      "name": "gp_fanfare",
+      "path": "assets/audio/sfx_v37/gp_fanfare.ogg",
+      "sha256": "48c3823fb249d9ad5c2c5837375bb77bc24b7a14ad0b5ee2da4774d8d49c8cb7",
+      "duration_seconds": 2.731111
+    },
+    {
+      "name": "ice_crack",
+      "path": "assets/audio/sfx_v37/ice_crack.ogg",
+      "sha256": "e2ea228b9214d5dca017303b5fd8e3ea4e6533e35cdb2de2a2aa561695f9a458",
+      "duration_seconds": 1.131338
+    },
+    {
+      "name": "missile_whoosh",
+      "path": "assets/audio/sfx_v37/missile_whoosh.ogg",
+      "sha256": "5057c9eb2da4c5a12ef98f324f681aacd671aceab16358d40f5a8ab5a10e0087",
+      "duration_seconds": 1.00424
+    },
+    {
+      "name": "pos_gain",
+      "path": "assets/audio/sfx_v37/pos_gain.ogg",
+      "sha256": "37a06d29890e9ef1c14d2692482ab59c454d8c6c8eeb22aba82a9ca21f07d186",
+      "duration_seconds": 0.48
+    },
+    {
+      "name": "rocket_loop",
+      "path": "assets/audio/sfx_v37/rocket_loop.ogg",
+      "sha256": "3056f1629f99b33963f589472245337046d4ed0fc6af090b920d96679ee58dea",
+      "duration_seconds": 2.31
+    },
+    {
+      "name": "trophy_sting",
+      "path": "assets/audio/sfx_v37/trophy_sting.ogg",
+      "sha256": "a37a9b6065ba79caa4982dc8ce82499778ed5a6c1a2a42b22048ac5a7621a7ae",
+      "duration_seconds": 1.70542
+    }
+  ]
+}

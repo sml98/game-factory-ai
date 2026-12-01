@@ -1,6 +1,6 @@
 export const materials = ['SmoothPlastic', 'Grass', 'Concrete', 'Wood', 'Neon', 'Slate', 'Sand', 'Glass'] as const
 export type Material = typeof materials[number]
-export const sceneMeshAssets = ['arch', 'tower', 'roof', 'rocks', 'cave'] as const
+export const sceneMeshAssets = ['arch', 'tower', 'roof', 'rocks', 'cave', 'conclave-arch', 'conclave-tunnel', 'conclave-island'] as const
 export type SceneMeshAsset = typeof sceneMeshAssets[number]
 export type Vec3 = [number, number, number]
 export type Part = {
