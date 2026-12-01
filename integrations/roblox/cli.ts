@@ -28,8 +28,8 @@ try {
   } else if (command === 'publication' && first) {
     await cloud.verify()
     console.log(JSON.stringify(await cloud.publication(first)))
-  } else if (command === 'test' && first && (second === 'animal' || second === 'blank')) {
-    const task = await cloud.startSmoke(first, second === 'animal')
+  } else if (command === 'test' && first && (second === 'animal' || second === 'blank' || second === 'vendaval')) {
+    const task = await cloud.startSmoke(first, second)
     console.log('Tarefa ' + task)
     const result = await cloud.smokeResult(first, task)
     console.log(JSON.stringify(result, null, 2))
@@ -40,7 +40,7 @@ try {
     console.log(JSON.stringify(result, null, 2))
     if (!result.passed) process.exitCode = 1
   } else {
-    throw new Error('Comandos: verify | publish <build-id> --approve-place <place-id> | publication <operation> | test <versão> <animal|blank> | result <versão> <tarefa>')
+    throw new Error('Comandos: verify | publish <build-id> --approve-place <place-id> | publication <operation> | test <versão> <animal|vendaval|blank> | result <versão> <tarefa>')
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Erro no Open Cloud.')

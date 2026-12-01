@@ -1,13 +1,16 @@
 import { part, validateScene } from '../../packages/scene-schema/scene.ts'
 import type { Scene, SceneObject, Vec3 } from '../../packages/scene-schema/scene.ts'
+import { makeVendavalScene } from './vendaval-map.ts'
 
 export const templates = [
   { id: 'blank', title: 'Cena inicial', description: 'Base e ponto de entrada para um projeto original.', category: 'Template', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
   { id: 'animal', title: 'Animal Evolution City', description: 'Praça, treinamento, loja de acessórios e pátio desbloqueável.', category: 'Jogo', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
+  { id: 'vendaval', title: 'Dragões do Vendaval', description: 'Corrida aérea entre ilhas, três rotas, estábulo personalizável e disputa ranqueada.', category: 'Jogo', author: 'Game Factory AI', version: '1.0', origin: 'Original do projeto', license: 'Sem assets de terceiros' },
 ] as const
 export type TemplateId = (typeof templates)[number]['id']
 
 export function generateScene(name: string, template: TemplateId): Scene {
+  if (template === 'vendaval') return makeVendavalScene(name)
   const objects: SceneObject[] = [
     part('ground', 'Ilha', [0, -2, 0], [112, 4, 94], '#507d64', { material: 'Grass' }),
     part('spawn', 'Entrada', [0, 0.5, 23], [7, 1, 7], '#63d7e8', { type: 'SpawnLocation', material: 'Neon' }),

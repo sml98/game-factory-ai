@@ -2,6 +2,8 @@
 
 Estúdio web para criar e editar cenas Roblox, versioná-las e gerar arquivos reais com Rojo. O primeiro template jogável é **Animal Evolution City**, com praça, treinamento, compra de acessórios com moeda do jogo e jardim desbloqueável. A validação atual está registrada em [PROGRESS.md](PROGRESS.md).
 
+O template [**Dragões do Vendaval**](docs/VENDAVAL.md) inclui voo, treino, ranqueada, estábulo e loja. O comando `demo` coloca seus artefatos em `.factory/demo/vendaval/`.
+
 ## Rodar no Windows
 
 Use Node.js 24.22.3 x64 e npm. Se o npm não estiver no PATH, use a instalação do Node que inclui `npm.cmd`. As ferramentas Roblox são baixadas de releases fixadas e verificadas por SHA-256.

@@ -81,7 +81,7 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const revisionInput = z.number().int().min(1).max(500)
 const buildInput = z.strictObject({ revision: revisionInput, format: z.enum(['rbxl', 'rbxlx']) })
 const loginInput = z.strictObject({ username: z.string().regex(usernamePattern), password: z.string().min(1).max(128) })
-const newInput = z.strictObject({ name: z.string().trim().min(1).max(64), template: z.enum(['animal', 'blank']) })
+const newInput = z.strictObject({ name: z.string().trim().min(1).max(64), template: z.enum(templates.map(template => template.id)) })
 const sceneInput = z.strictObject({ expected: revisionInput, scene: z.unknown() })
 const restoreInput = z.strictObject({ expected: revisionInput, version: revisionInput })
 const draftInput = z.strictObject({ revision: revisionInput, brief: z.string().trim().min(1).max(2000), approve: z.literal(true) })

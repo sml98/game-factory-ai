@@ -101,6 +101,22 @@ test('Open Cloud client refuses a public target and ignores arbitrary operation 
   assert.equal(urls.length, 1)
 })
 
+test('Vendaval compiles and rejects a checkpoint moved off its route plane', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'factory-vendaval-'))
+  try {
+    const scene = generateScene('Dragões do Vendaval', 'vendaval')
+    const logs: string[] = []
+    await compile({ scene, template: 'vendaval', folder: dir, format: 'rbxl' }, line => logs.push(line))
+    assert.ok(logs.some(line => line.includes('8 portais nas três rotas')))
+    const exported = unzipSync(await exportProject(scene, 'vendaval'))
+    assert.ok(exported['src/shared/Dragon.luau'] && exported['src/server/CommerceConfig.luau'])
+    const marker = scene.scene.objects.find(item => item.name === 'Gate01High')
+    assert.ok(marker && marker.type !== 'Folder')
+    marker.position[2] -= 1
+    await assert.rejects(compile({ scene, template: 'vendaval', folder: dir, format: 'rbxl' }), /mesmo Z/)
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
 test('Open Cloud uses asset operations and version-scoped smoke results (mock transport)', async () => {
   const parent = 'universes/101/places/202/versions/3'
   const task = parent + '/luau-execution-sessions/s1/tasks/t1'
@@ -125,7 +141,7 @@ test('Open Cloud uses asset operations and version-scoped smoke results (mock tr
   }
   const cloud = robloxCloud({ key: 'test-key', universe: '101', place: '202' }, mock)
   assert.equal((await cloud.publication(await cloud.startPublication(new Uint8Array([0, 1])))).version, '3')
-  assert.equal(await cloud.startSmoke('3', true), task)
+  assert.equal(await cloud.startSmoke('3', 'animal'), task)
   assert.deepEqual(await cloud.smokeResult('3', task), { state: 'COMPLETE', passed: true, logs: 'done' })
   assert.equal(urls.length, 9)
 })

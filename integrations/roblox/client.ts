@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
+import type { TemplateId } from '../../library/templates/catalog.ts'
 
 const service = 'https://apis.roblox.com'
 const id = z.string().regex(/^[1-9][0-9]{0,19}$/)
@@ -61,18 +62,25 @@ export function robloxCloud(config: RobloxConfig, request = fetch, wait = delay)
       }
       throw new Error('A publicação ainda está em processamento. Consulte novamente pelo ID da operação.')
     },
-    async startSmoke(version: string, animal: boolean) {
+    async startSmoke(version: string, template: TemplateId) {
       await verify()
       const parent = place + '/versions/' + id.parse(version)
       const script = [
         'local scene = assert(workspace:FindFirstChild("FactoryScene"), "FactoryScene ausente")',
         'assert(scene:IsA("Folder"), "Classe da cena incompatível")',
-        ...(animal ? [
+        ...(template === 'animal' ? [
           'assert(scene:FindFirstChild("Entrada", true):IsA("SpawnLocation"))',
           'assert(scene:FindFirstChild("TrainPad", true):IsA("Part"))',
           'local economy = require(game:GetService("ServerScriptService"):FindFirstChild("Economy"))',
           'local data = economy.train(economy.read(nil))',
           'assert(data.coins == 5 and data.xp == 1)',
+        ] : []),
+        ...(template === 'vendaval' ? [
+          'assert(scene:FindFirstChild("VendavalLobby", true):IsA("SpawnLocation"))',
+          'assert(scene:FindFirstChild("Gate08Main", true):IsA("Part"))',
+          'local shared = game:GetService("ReplicatedStorage"):FindFirstChild("VendavalShared")',
+          'local flight = require(shared:FindFirstChild("Flight"))',
+          'assert(flight.begin(0, 35, 0).nextGate == 1 and flight.cooldown > 0)',
         ] : []),
         'print("' + resultMarker + '")',
         'return "' + resultMarker + '"',

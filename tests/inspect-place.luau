@@ -46,6 +46,19 @@ if template == "animal" then
 	assert(model:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("CityHud"):IsA("LocalScript"))
 	assert(world:FindFirstChild("TrainPad", true):IsA("Part"))
 	assert(world:FindFirstChild("Entrada", true):IsA("SpawnLocation"))
+elseif template == "vendaval" then
+	assert(server:FindFirstChild("Vendaval"):IsA("Script"))
+	assert(server:FindFirstChild("Profile"):IsA("ModuleScript"))
+	assert(server:FindFirstChild("CommerceConfig"):IsA("ModuleScript"))
+	assert(model:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("Hangar"):IsA("LocalScript"))
+	local shared = model:GetService("ReplicatedStorage"):FindFirstChild("VendavalShared")
+	for _, name in {"Catalog", "Dragon", "Flight"} do assert(shared:FindFirstChild(name):IsA("ModuleScript")) end
+	assert(world:FindFirstChild("VendavalLobby", true):IsA("SpawnLocation"))
+	for index = 1, 8 do
+		for _, route in {"Main", "High", "Dive"} do
+			assert(world:FindFirstChild(string.format("Gate%02d", index) .. route, true):IsA("Part"))
+		end
+	end
 else
 	assert(server:FindFirstChild("Welcome"):IsA("Script"))
 end

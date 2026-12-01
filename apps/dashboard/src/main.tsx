@@ -324,7 +324,7 @@ function App() {
     {create && <div className="backdrop"><section className="dialog pane" role="dialog" aria-modal="true" aria-labelledby="newTitle">
       <h2 id="newTitle">Novo projeto</h2>
       <form className="formStack" onSubmit={newProject}>
-        <label>Nome do projeto<input name="name" autoFocus required maxLength={64} defaultValue={template === 'animal' ? 'Animal Evolution City' : ''} /></label>
+        <label>Nome do projeto<input name="name" autoFocus required maxLength={64} defaultValue={library.find(item => item.id === template && item.category === 'Jogo')?.title ?? ''} /></label>
         <label>Template<select value={template} onChange={event => setTemplate(event.target.value as Template['id'])}>{library.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="inlineActions"><button type="button" disabled={busy} onClick={() => { setCreate(false); setError('') }}>Cancelar</button><button className="primary" disabled={busy}><Plus size={17} /> Criar projeto</button></div>

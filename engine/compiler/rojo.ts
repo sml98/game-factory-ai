@@ -44,7 +44,8 @@ export function makeRojoProject(scene: Scene, template: TemplateId) {
       Workspace: { $className: 'Workspace', FactoryScene: world },
       Lighting: { $className: 'Lighting', $properties: { ClockTime: 14, Brightness: 2, Ambient: [0.48, 0.48, 0.55] } },
       ServerScriptService: { $className: 'ServerScriptService', $path: 'src/server' },
-      ...(template === 'animal' ? { StarterPlayer: { StarterPlayerScripts: { $path: 'src/client' } } } : {}),
+      ...(template !== 'blank' ? { StarterPlayer: { StarterPlayerScripts: { $path: 'src/client' } } } : {}),
+      ...(template === 'vendaval' ? { ReplicatedStorage: { VendavalShared: { $path: 'src/shared' } } } : {}),
     },
   }
 }

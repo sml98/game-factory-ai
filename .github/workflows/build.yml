@@ -33,3 +33,14 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dragoes-do-vendaval
+          path: |
+            .factory/demo/vendaval/game.rbxl
+            .factory/demo/vendaval/game.rbxlx
+            .factory/demo/vendaval/project.zip
+            .factory/demo/vendaval/verification.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 5

@@ -1,5 +1,11 @@
 # Progresso em 30/11/2026
 
+## Atualização de 01/12/2026 · Dragões do Vendaval
+
+- Novo template com corrida aérea, treino, ranqueada no mesmo servidor, três montarias personalizáveis, economia de fichas e configuração de passes individuais e em kit. Os passes estão desativados na build entregue.
+- Rojo 7.7.1, Lune 0.11.2 e Luau 0.748 verificaram 182 objetos em RBXL e RBXLX. As simulações completaram as três rotas de oito portais e verificaram regras de recarga, posse, recompensas e rating. Edge validou a criação do template e compilação pela fila.
+- Depois da autenticação do Roblox Studio, o harness construiu as três montarias no motor e concluiu uma prova local com dois clientes, conferindo a classificação. A build RBXL também foi criada e baixada pelo dashboard ativo. DataStore real, compras em Robux e testes em aparelhos móveis físicos permanecem pendentes. Consulte [o guia do jogo](docs/VENDAVAL.md).
+
 ## Entregue e verificado
 
 - Repositório Git local inicializado. Dezenove referências auditadas em commits fixos. Licenciamento, direitos conhecidos, limitações e achados documentados.
