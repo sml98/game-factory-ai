@@ -1,0 +1,17 @@
+# Avisos de terceiros
+
+O código e os jogos externos avaliados em [auditoria](docs/REPOSITORY_AUDIT.md) não foram incluídos. Os templates são originais e usam primitivas e materiais do Roblox, sem IDs de modelos, imagens ou áudio de terceiros. Roblox é marca da Roblox Corporation.
+
+| Projeto | Versão | Licença e fonte correspondente |
+| --- | --- | --- |
+| Rojo | 7.7.1 | [MPL-2.0](third-party/ROJO-LICENSE.txt) · [fonte original](https://github.com/rojo-rbx/rojo/tree/26b6cc6d83ef068d356aac689110ad89f3b05d65) |
+| Lune | 0.11.2 | [MPL-2.0](third-party/LUNE-LICENSE.txt) · [fonte original](https://github.com/lune-org/lune/tree/1608bcd453faa49090f3fc41a7b0b4121f5fc948) |
+| Luau | 0.748 | [MIT](third-party/LUAU-LICENSE.txt) · [fonte original](https://github.com/luau-lang/luau/tree/3d91c9d5c280c95bfc4be63aac46012cf861d394) |
+| React e React DOM | 19.3.1 | MIT · [React](https://github.com/facebook/react) |
+| Three.js | 0.187.0 | MIT · [Three.js](https://github.com/mrdoob/three.js) |
+| React Three Fiber | 9.8.2 | MIT · [React Three Fiber](https://github.com/pmndrs/react-three-fiber) |
+| Lucide | 1.84.0 | ISC, com avisos MIT para ícones derivados de Feather · [Licença e avisos Lucide](https://lucide.dev/license) |
+| Zod | 4.6.7 | MIT · [Zod](https://github.com/colinhacks/zod) |
+| fflate | 0.8.3 | MIT · [fflate](https://github.com/101arrowz/fflate) |
+
+As dependências de execução e desenvolvimento são fixadas em `package-lock.json`. Os pacotes npm distribuídos preservam os avisos de seus autores. O instalador usa as distribuições oficiais das ferramentas acima, sem modificá-las.
