@@ -8,12 +8,12 @@ Flight.laps = 2
 Flight.limit = 160
 Flight.sensorRadius = 2.6
 
-export type Input = {turn: number, pitch: number, glide: boolean, brake: boolean}
+export type Input = {turn: number, pitch: number, glide: boolean, brake: boolean, throttle: number}
 export type Gate = {frame: CFrame, width: number, height: number, shortcut: boolean}
 export type State = {
 	position: Vector3, yaw: number, pitch: number, bank: number, speed: number, energy: number,
 	gate: number, lap: number, clock: number, modeTime: number, mode: string, boost: number, slow: number,
-	ward: number, missed: boolean, collision: number, lastPad: number,
+	ward: number, missed: boolean, collision: number, lastPad: number, manual: boolean, throttle: number,
 }
 export type Sweep = (Vector3, Vector3) -> (Vector3?, Vector3?)
 
@@ -22,8 +22,8 @@ local function axis(value: any): number
 	return math.clamp(value, -1, 1)
 end
 
-function Flight.input(turn: any, pitch: any, glide: any, brake: any): Input
-	return {turn = axis(turn), pitch = axis(pitch), glide = glide == true, brake = brake == true}
+function Flight.input(turn: any, pitch: any, glide: any, brake: any, throttle: any?): Input
+	return {turn = axis(turn), pitch = axis(pitch), glide = glide == true, brake = brake == true, throttle = axis(throttle)}
 end
 
 function Flight.alpha(rate: number, dt: number): number
@@ -38,11 +38,11 @@ local function angleDelta(target: number, current: number): number
 	return (target - current + math.pi) % (2 * math.pi) - math.pi
 end
 
-function Flight.begin(frame: CFrame): State
+function Flight.begin(frame: CFrame, manual: boolean?): State
 	return {
 		position = frame.Position, yaw = Flight.yawOf(frame.LookVector), pitch = 0, bank = 0, speed = 0, energy = 100,
-		gate = 1, lap = 1, clock = 0, modeTime = 0, mode = "Takeoff", boost = 0, slow = 0, ward = 0,
-		missed = false, collision = 0, lastPad = -30,
+		gate = 1, lap = 1, clock = 0, modeTime = 0, mode = if manual then "Ready" else "Takeoff", boost = 0, slow = 0, ward = 0,
+		missed = false, collision = 0, lastPad = -30, manual = manual == true, throttle = 0,
 	}
 end
 
@@ -61,13 +61,14 @@ function Flight.crosses(from: Vector3, to: Vector3, gate: Gate): (boolean, boole
 end
 
 function Flight.boost(state: State, seconds: number, cost: number): boolean
-	if state.energy < cost or state.mode == "Landing" or state.mode == "Idle" then return false end
+	if state.energy < cost or state.mode == "Landing" or state.mode == "Idle" or state.mode == "Ready" then return false end
 	state.energy -= cost
 	state.boost = math.max(state.boost, seconds)
 	return true
 end
 
 function Flight.animation(state: State, input: Input): string
+	if state.mode == "Ready" then return "Idle" end
 	if state.mode ~= "Cruise" then return state.mode end
 	if state.boost > 0 then return "Boost" end
 	if state.pitch < -0.22 then return "Dive" end
@@ -80,6 +81,11 @@ end
 function Flight.step(state: State, input: Input, gates: {{Gate}}, sweep: Sweep?, landingPoint: Vector3?): string?
 	local dt = Flight.stepTime
 	if state.mode == "Idle" then return nil end
+	if state.mode == "Ready" then
+		if input.throttle <= 0 then return nil end
+		state.mode, state.modeTime, state.throttle = "Takeoff", 0, 0.22
+	end
+	state.throttle = math.clamp(state.throttle + input.throttle * dt * 0.64, if state.manual then 0 else -1, 1)
 	state.modeTime += dt
 	state.boost = math.max(0, state.boost - dt)
 	state.slow = math.max(0, state.slow - dt)
@@ -107,7 +113,7 @@ function Flight.step(state: State, input: Input, gates: {{Gate}}, sweep: Sweep?,
 	local autoYaw = math.clamp(headingError * 2.25, -1.63, 1.63)
 	local manualYaw = -steer * 1.62
 	local authority = math.clamp(math.abs(steer) * 1.45, 0, 1)
-	local yawRate = if landing then autoYaw * 0.67 else autoYaw * (1 - authority) + manualYaw * authority
+	local yawRate = if landing then autoYaw * 0.67 elseif state.manual then manualYaw else autoYaw * (1 - authority) + manualYaw * authority
 	state.yaw = (state.yaw + yawRate * dt + math.pi) % (2 * math.pi) - math.pi
 	-- The camera uses an independently level horizon. Bank belongs to the mount.
 	state.bank += (math.clamp(-yawRate * 0.44, -0.68, 0.68) - state.bank) * Flight.alpha(5.3, dt)
@@ -115,13 +121,20 @@ function Flight.step(state: State, input: Input, gates: {{Gate}}, sweep: Sweep?,
 	local groundDistance = math.max(18, Vector3.new(offset.X, 0, offset.Z).Magnitude)
 	local coursePitch = math.clamp(math.atan2(offset.Y, groundDistance) * 1.08, -0.47, 0.48)
 	local pitchTarget = coursePitch * (1 - math.abs(input.pitch)) + 0.68 * input.pitch
+	if state.manual then pitchTarget = 0.59 * input.pitch end
 	if state.mode == "Takeoff" then pitchTarget = math.max(0.14, pitchTarget) end
 	if landing then pitchTarget = math.max(-0.32, coursePitch) end
 	state.pitch += (pitchTarget - state.pitch) * Flight.alpha(4.4, dt)
 	local diving = math.max(0, -state.pitch)
 	local targetSpeed = 91 + 47 * diving - 32 * math.max(0, state.pitch) - 17 * math.abs(yawRate)
+	if state.manual and not landing then
+		targetSpeed = 14 + 91 * state.throttle + 22 * diving - 13 * math.max(0, state.pitch) - 9 * math.abs(yawRate)
+	elseif not landing then
+		targetSpeed += 37 * state.throttle
+	end
 	if input.glide then targetSpeed -= 9 end
 	if input.brake or state.missed then targetSpeed = math.min(targetSpeed, 53) end
+	if state.manual and input.brake then targetSpeed = math.min(targetSpeed, 20) end
 	if state.boost > 0 then targetSpeed += 50 end
 	if state.slow > 0 then targetSpeed *= 0.73 end
 	if state.collision > 0 then targetSpeed *= 0.48 end

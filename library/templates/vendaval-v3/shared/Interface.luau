@@ -44,8 +44,11 @@ end
 function Gui.button(parent: Instance, value: string, size: UDim2, at: UDim2, action: () -> ()): TextButton
 	local button = Instance.new("TextButton")
 	button.Size, button.Position = size, at
-	button.BackgroundColor3 = Color3.fromRGB(49, 56, 71)
+	local baseColor = Color3.fromRGB(49, 56, 71)
+	local hoverColor = Color3.fromRGB(67, 77, 98)
+	button.BackgroundColor3 = baseColor
 	button.BorderSizePixel = 0
+	button.AutoButtonColor = false
 	button.Text = value
 	button.TextSize = 14
 	button.TextColor3 = parchment
@@ -55,6 +58,12 @@ function Gui.button(parent: Instance, value: string, size: UDim2, at: UDim2, act
 	local border = Instance.new("UIStroke")
 	border.Color, border.Thickness = brass, 0.8
 	border.Parent = button
+	button.MouseEnter:Connect(function()
+		if button.BackgroundColor3 == baseColor then button.BackgroundColor3 = hoverColor end
+	end)
+	button.MouseLeave:Connect(function()
+		if button.BackgroundColor3 == hoverColor then button.BackgroundColor3 = baseColor end
+	end)
 	button.Activated:Connect(action)
 	return button
 end
@@ -132,6 +141,9 @@ function Gui.hud(parent: Instance, gates: {any}, symbols: any, skillAction: (num
 	local mapRacer = dot(map, 7, Color3.fromRGB(102, 235, 194))
 	local target = dot(map, 6, Color3.fromRGB(241, 172, 85))
 	local powers = Gui.panel(layer, UDim2.fromOffset(284, 89), UDim2.new(0.5, -142, 1, -109))
+	powers.AnchorPoint = Vector2.new(0.5, 1)
+	local powersScale = Instance.new("UIScale")
+	powersScale.Parent = powers
 	local slots = {}
 	for i = 1, 3 do
 		local b = Gui.button(powers, "", UDim2.fromOffset(54, 54), UDim2.fromOffset(11 + (i - 1) * 62, 9), function() skillAction(i) end)
@@ -163,7 +175,7 @@ function Gui.hud(parent: Instance, gates: {any}, symbols: any, skillAction: (num
 		art.Position = UDim2.fromOffset(22, -11)
 		art.Parent = boost
 	end
-	Gui.text(powers, "Espaço", UDim2.fromOffset(65, 18), UDim2.fromOffset(205, 65), 11)
+	local boostHint = Gui.text(powers, "Espaço", UDim2.fromOffset(65, 18), UDim2.fromOffset(205, 65), 11)
 	local signal = Gui.text(layer, "", UDim2.new(0.78, 0, 0, 58), UDim2.new(0.11, 0, 0.17, 0), 27, true)
 	signal.TextStrokeTransparency = 0.35
 	local loadout = {}
@@ -204,7 +216,10 @@ function Gui.hud(parent: Instance, gates: {any}, symbols: any, skillAction: (num
 		local compact = view.X < 800 or touch
 		stats.Position = if compact then UDim2.new(0, 16, 0, 103) else UDim2.new(0, 20, 1, -106)
 		stats.Size = UDim2.fromOffset(if compact then 145 else 240, 84)
-		powers.Position = if compact then UDim2.new(1, -294, 1, -105) else UDim2.new(0.5, -142, 1, -109)
+		powers.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 1)
+		powers.Position = if compact then UDim2.new(1, -16, 1, -16) else UDim2.new(0.5, 0, 1, -20)
+		powersScale.Scale = if view.X < 455 then 0.72 else 1
+		boostHint.Visible = not touch
 		map.Position = if compact then UDim2.new(1, -136, 0, 98) else UDim2.new(1, -146, 0, 25)
 		map.Visible = view.X >= 450
 	end

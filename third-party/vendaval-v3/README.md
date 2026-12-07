@@ -6,4 +6,7 @@
 - **Spring · Quenty/James Onnen**. NevermoreEngine, commit `9ca2d2eb00e4f6358a5aea7192979b7e053ca587`, licença MIT. [Licença](SPRING-LICENSE.txt).
 - **Áudio original do Conclave**. `asa-couro.wav`, `rugido-grave.wav` e `santuario-das-correntes.wav` foram sintetizados para este projeto com [o gerador versionado](../../scripts/vendaval-v3-audio.ts). As oito gravações OGG reutilizadas têm [manifesto próprio](audio/SOURCES.json).
 
+- **Dragões de estimação em 3D (Fase 7).** Os mascotes `Ignivar`, `Nevárion` e `Vorak` (`filhote` e `jovem`) reutilizam exatamente as malhas texturizadas PBR, skeletons e clipes de `Models.luau` / `shared/Art` acima (CC BY 4.0 · Regina Cachoa e Waku Worldwide), com redução de escala, proporções e postura de ossos adaptadas em `Models.createPet`.
+- **Asas pessoais 3D articuladas (`WingsArt.luau`).** As malhas de penas sobrepostas e membranas dracônicas em três segmentos (`Root`, `Mid`, `Tip`) foram geradas proceduralmente como geometria original do projeto via `EditableMesh`.
+
 [MODEL-SOURCES.json](MODEL-SOURCES.json) fixa URL, autoria, licença, tamanho e SHA-256 dos arquivos externos empregados pelo conversor. O ZIP inclui as malhas processadas, as duas fontes GLB de cenário e os avisos. O original Ashwing Drake Lite continua na fonte licenciada do autor.

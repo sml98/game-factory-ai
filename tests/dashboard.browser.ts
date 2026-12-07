@@ -133,7 +133,7 @@ try {
     await conclave.getByRole('button', { name: 'Usar template' }).click()
     await expect(page.getByLabel('Nome do projeto')).toHaveValue('Vendaval V3 Conclave')
     await page.getByRole('button', { name: 'Criar projeto' }).click()
-    await expect(page.getByRole('button', { name: 'Santuário das Correntes', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Cidadela das Correntes', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Compilação', exact: true }).click()
     await page.getByRole('button', { name: 'Compilar', exact: true }).click()
     const conclaveBuild = page.getByRole('row').filter({ hasText: 'Vendaval V3 Conclave' })

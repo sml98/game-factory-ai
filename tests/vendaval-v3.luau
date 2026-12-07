@@ -17,6 +17,20 @@ end
 local start = V.new(table.unpack(named.V3Start.position))
 local old = Flight.begin(CFrame.lookAt(start, gates[1][1].frame.Position))
 local neutral = Flight.input(0, 0, false, false)
+local practice = Flight.begin(CFrame.lookAt(start, gates[1][1].frame.Position), true)
+for _ = 1, 150 do Flight.step(practice, neutral, gates) end
+assert(practice.mode == "Ready" and practice.clock == 0 and practice.position == start, "O treino espera o piloto")
+assert(not Flight.boost(practice, 1, 10), "O impulso não ignora a espera da decolagem")
+local accelerate = Flight.input(0, 0, false, false, 1)
+for _ = 1, 92 do Flight.step(practice, accelerate, gates) end
+assert(practice.speed > 48 and practice.throttle > 0.95 and practice.position ~= start, "A aceleração altera o voo")
+local fast = practice.speed
+for _ = 1, 92 do Flight.step(practice, Flight.input(0, 0, false, false, -1), gates) end
+assert(practice.speed < fast * 0.5 and practice.throttle < 0.03, "O piloto consegue reduzir a velocidade")
+local heading = practice.yaw
+for _ = 1, 30 do Flight.step(practice, Flight.input(0.7, 0.45, false, false), gates) end
+assert(practice.yaw ~= heading and practice.pitch > 0.1, "O manche controla inclinação e direção")
+assert(Flight.input(0, 0, false, false, 0/0).throttle == 0)
 local touchdown = V.new(table.unpack(named.V3Touchdown.position))
 assert(Flight.input(math.huge, 0 / 0, 1, {}).turn == 0)
 assert(Flight.input("0.9", 2, true, false).pitch == 1)

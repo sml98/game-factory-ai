@@ -5,12 +5,13 @@ import { zstdCompressSync, constants } from 'node:zlib'
 import { NodeIO } from '@gltf-transform/core'
 import type { Accessor, Animation, Node, Texture } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import { Matrix4, Quaternion, Vector3 } from 'three'
+import { Matrix3, Matrix4, Quaternion, Vector3 } from 'three'
 import { PNG } from 'pngjs'
 import jpeg from 'jpeg-js'
 import { MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
 
 const args = process.argv.slice(2)
+const iconsOnly = args.includes('--icons-only')
 const root = resolve(args.find(arg => !arg.startsWith('--')) ?? '.factory/audit')
 const vendor = join(root, 'sky-files')
 const output = resolve('library/templates/vendaval-v3/shared/Art')
@@ -30,25 +31,27 @@ const config = {
 } as const
 type Species = keyof typeof config
 type Source = {file: string, url: string, bytes: number, sha256: string}
-const manifest = JSON.parse(await readFile('third-party/vendaval-v3/MODEL-SOURCES.json', 'utf8')) as {files: Source[]}
-for (const entry of manifest.files) {
-  const target = join(root, entry.file)
-  let bytes = await readFile(target).catch(() => undefined)
-  if (!bytes && args.includes('--download')) {
-    const response = await fetch(entry.url, { signal: AbortSignal.timeout(60_000) })
-    if (!response.ok) throw new Error(entry.file + ' respondeu HTTP ' + response.status)
-    bytes = Buffer.from(await response.arrayBuffer())
-  }
-  if (!bytes || bytes.length !== entry.bytes || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
-    throw new Error('Fonte ausente ou diferente do manifesto: ' + entry.file)
-  }
-  if (args.includes('--download')) {
-    await mkdir(dirname(target), { recursive: true })
-    await writeFile(target, bytes)
+if (!iconsOnly) {
+  const manifest = JSON.parse(await readFile('third-party/vendaval-v3/MODEL-SOURCES.json', 'utf8')) as {files: Source[]}
+  for (const entry of manifest.files) {
+    const target = join(root, entry.file)
+    let bytes = await readFile(target).catch(() => undefined)
+    if (!bytes && args.includes('--download')) {
+      const response = await fetch(entry.url, { signal: AbortSignal.timeout(60_000) })
+      if (!response.ok) throw new Error(entry.file + ' respondeu HTTP ' + response.status)
+      bytes = Buffer.from(await response.arrayBuffer())
+    }
+    if (!bytes || bytes.length !== entry.bytes || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+      throw new Error('Fonte ausente ou diferente do manifesto: ' + entry.file)
+    }
+    if (args.includes('--download')) {
+      await mkdir(dirname(target), { recursive: true })
+      await writeFile(target, bytes)
+    }
   }
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
-await Promise.all([MeshoptDecoder.ready, MeshoptSimplifier.ready])
+if (!iconsOnly) await Promise.all([MeshoptDecoder.ready, MeshoptSimplifier.ready])
 await mkdir(output, { recursive: true })
 const round = (n: number) => Number(n.toFixed(5))
 
@@ -153,7 +156,7 @@ function matrixRecord(matrix: Matrix4) {
   return [...p.toArray(), ...q.normalize().toArray()].map(round)
 }
 
-for (const species of Object.keys(config) as Species[]) {
+if (!iconsOnly) for (const species of Object.keys(config) as Species[]) {
   const entry = config[species]
   const doc = (await io.read(entry.source)).getRoot()
   const skin = doc.listSkins()[0]!
@@ -210,10 +213,16 @@ for (const species of Object.keys(config) as Species[]) {
 
   const parts = []
   const materials: Record<string, unknown> = {}
-  const normalMatrix = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), entry.turn)
+  const inverseBind = skin.getInverseBindMatrices()
+  const bindTransforms = sourceJoints.map((joint, i) => {
+    const jointWorld = new Matrix4().fromArray(joint.getWorldMatrix())
+    const inverse = inverseBind ? new Matrix4().fromArray(inverseBind.getElement(i, [])) : new Matrix4()
+    return space.clone().multiply(jointWorld).multiply(inverse)
+  })
+  const bindNormals = bindTransforms.map(matrix => new Matrix3().getNormalMatrix(matrix))
   for (const node of doc.listNodes().filter(node => node.getMesh() && node.getSkin() === skin)) {
-    const meshWorld = new Matrix4().fromArray(node.getWorldMatrix())
-    const qMesh = new Quaternion().setFromRotationMatrix(meshWorld.clone().extractRotation(meshWorld))
+    const meshSpace = space.clone().multiply(new Matrix4().fromArray(node.getWorldMatrix()))
+    const meshNormal = new Matrix3().getNormalMatrix(meshSpace)
     for (const primitive of node.getMesh()!.listPrimitives()) {
       const position = primitive.getAttribute('POSITION')!, normal = primitive.getAttribute('NORMAL')!
       const uv = primitive.getAttribute('TEXCOORD_0')!, joints = primitive.getAttribute('JOINTS_0')!
@@ -247,13 +256,28 @@ for (const species of Object.keys(config) as Species[]) {
           if (next === undefined) {
             next = geometry.length + 1
             remap.set(index, next)
-            const p = new Vector3().fromArray(position.getElement(index, [])).applyMatrix4(meshWorld).applyMatrix4(space)
-            lo = lo.min(p); hi = hi.max(p)
-            const n = new Vector3().fromArray(normal.getElement(index, [])).applyQuaternion(qMesh).applyQuaternion(normalMatrix).normalize()
-            const t = uv.getElement(index, [])
-            const j = joints.getElement(index, []).map(v => indexOf(sourceJoints[v]))
+            const sourcePosition = new Vector3().fromArray(position.getElement(index, []))
+            const sourceNormal = new Vector3().fromArray(normal.getElement(index, []))
+            const jointIds = joints.getElement(index, [])
             const w = weights.getElement(index, [])
-            geometry.push([...p.toArray(), ...n.toArray(), ...t, ...j, ...w])
+            const p = new Vector3(), n = new Vector3()
+            let weight = 0
+            // Roblox binds against our rest skeleton. Bake the glTF inverse-bind pose into that same space first.
+            for (const [i, joint] of jointIds.entries()) {
+              const influence = w[i]!
+              if (influence <= 0 || !bindTransforms[joint]) continue
+              p.addScaledVector(sourcePosition.clone().applyMatrix4(bindTransforms[joint]!), influence)
+              n.addScaledVector(sourceNormal.clone().applyMatrix3(bindNormals[joint]!), influence)
+              weight += influence
+            }
+            if (weight > 0) p.divideScalar(weight)
+            else {
+              p.copy(sourcePosition).applyMatrix4(meshSpace)
+              n.copy(sourceNormal).applyMatrix3(meshNormal)
+            }
+            lo = lo.min(p); hi = hi.max(p)
+            geometry.push([...p.toArray(), ...n.normalize().toArray(), ...uv.getElement(index, []),
+              ...jointIds.map(joint => indexOf(sourceJoints[joint])), ...w])
           }
           faces.push(next)
         }
@@ -278,18 +302,125 @@ for (const species of Object.keys(config) as Species[]) {
 }
 
 const icons: Record<string, string> = {}
-for (const key of ['boom_bomb', 'rocket_rush', 'golden_wings', 'frost_shot', 'bubble_guard', 'orbit_missiles', 'storm_bolt', 'spring', 'coin_burst']) {
-  const png = PNG.sync.read(await readFile(join(vendor, 'assets/ui/v2/icons/item_' + key + '.png')))
+if (iconsOnly) {
+  const existing = await readFile(join(output, 'Icons.luau'), 'utf8')
+  for (const match of existing.matchAll(/\["([^"]+)"\]="([^"]+)"/g)) {
+    icons[match[1]!] = match[2]!
+  }
+} else {
+  for (const key of ['boom_bomb', 'rocket_rush', 'golden_wings', 'frost_shot', 'bubble_guard', 'orbit_missiles', 'storm_bolt', 'spring', 'coin_burst']) {
+    const png = PNG.sync.read(await readFile(join(vendor, 'assets/ui/v2/icons/item_' + key + '.png')))
+    const size = 96
+    const rgba = Buffer.alloc(size * size * 4)
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const source = (Math.floor(y * png.height / size) * png.width + Math.floor(x * png.width / size)) * 4
+      png.data.copy(rgba, (y * size + x) * 4, source, source + 4)
+    }
+    icons[key] = compressed(rgba)
+  }
+}
+
+function paintIcon(draw: (nx: number, ny: number) => [number, number, number, number]): string {
   const size = 96
   const rgba = Buffer.alloc(size * size * 4)
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const source = (Math.floor(y * png.height / size) * png.width + Math.floor(x * png.width / size)) * 4
-    png.data.copy(rgba, (y * size + x) * 4, source, source + 4)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const nx = (x + 0.5) / size * 2 - 1
+      const ny = (y + 0.5) / size * 2 - 1
+      const [r, g, b, a] = draw(nx, ny)
+      const idx = (y * size + x) * 4
+      rgba[idx] = Math.max(0, Math.min(255, Math.round(r)))
+      rgba[idx + 1] = Math.max(0, Math.min(255, Math.round(g)))
+      rgba[idx + 2] = Math.max(0, Math.min(255, Math.round(b)))
+      rgba[idx + 3] = Math.max(0, Math.min(255, Math.round(a)))
+    }
   }
-  icons[key] = compressed(rgba)
+  return compressed(rgba)
 }
-await writeFile(join(output, 'Icons.luau'), '-- Adapted SkyRally art by Waku Worldwide, CC BY 4.0.\nreturn ' + lua(icons) + '\n')
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = clamp01((x - e0) / (e1 - e0))
+  return t * t * (3 - 2 * t)
+}
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+
+// 1. fire_orb: molten flame orb with golden core, rising tongues and embers
+icons['fire_orb'] = paintIcon((nx, ny) => {
+  const r = Math.hypot(nx, ny - 0.08)
+  const angle = Math.atan2(ny - 0.08, nx)
+  const lick = 0.09 * Math.sin(angle * 5 - 1.2) + 0.06 * Math.cos(angle * 3 + ny * 4)
+  const flameMask = 1 - smoothstep(0.48, 0.72, r - (ny < 0.05 ? (-ny * 0.24 + lick) : lick * 0.4))
+  const core = 1 - smoothstep(0.08, 0.34, Math.hypot(nx, ny - 0.10))
+  const spark = Math.max(
+    1 - smoothstep(0.04, 0.09, Math.hypot(nx + 0.42, ny + 0.45)),
+    1 - smoothstep(0.03, 0.08, Math.hypot(nx - 0.44, ny + 0.36)),
+    1 - smoothstep(0.03, 0.07, Math.hypot(nx - 0.14, ny + 0.68)),
+  )
+  const a = clamp01(flameMask + spark * 0.9)
+  const red = mix(228, 255, clamp01(core + spark * 0.6))
+  const green = mix(64, 232, clamp01(core * 0.92 + spark * 0.5))
+  const blue = mix(24, 148, clamp01(core * 0.85))
+  return [red, green, blue, a * 255]
+})
+
+// 2. flame_surge: twin golden-crimson blazing dragon wings / chevron surge
+icons['flame_surge'] = paintIcon((nx, ny) => {
+  const ax = Math.abs(nx)
+  const wing = 1 - smoothstep(0.11, 0.20, Math.abs(ny + ax * 0.62 - 0.16))
+  const wing2 = 1 - smoothstep(0.09, 0.17, Math.abs(ny + ax * 0.55 + 0.20))
+  const span = 1 - smoothstep(0.68, 0.86, ax)
+  const body = Math.max(wing, wing2 * 0.9) * span
+  const spine = (1 - smoothstep(0.08, 0.16, ax)) * (1 - smoothstep(0.55, 0.74, Math.abs(ny)))
+  const alpha = clamp01(Math.max(body, spine))
+  const heat = clamp01(spine + (1 - ax) * 0.45)
+  return [255, mix(96, 224, heat), mix(32, 128, spine), alpha * 255]
+})
+
+// 3. frost_nova: 8-pointed crystalline ice burst star
+icons['frost_nova'] = paintIcon((nx, ny) => {
+  const r = Math.hypot(nx, ny)
+  const angle = Math.atan2(ny, nx)
+  const spikes = Math.pow(Math.abs(Math.cos(angle * 4)), 4) * 0.45 + Math.pow(Math.abs(Math.cos(angle * 2)), 6) * 0.22
+  const star = 1 - smoothstep(0.32 + spikes, 0.42 + spikes, r)
+  const ring = (1 - smoothstep(0.02, 0.07, Math.abs(r - 0.54))) * 0.75
+  const core = 1 - smoothstep(0.05, 0.24, r)
+  const a = clamp01(Math.max(star, ring))
+  return [mix(92, 238, core), mix(210, 252, clamp01(core + 0.3)), 255, a * 255]
+})
+
+// 4. volt_surge: twin electric-violet & gold storm wings with central bolt
+icons['volt_surge'] = paintIcon((nx, ny) => {
+  const ax = Math.abs(nx)
+  const sweep = 1 - smoothstep(0.10, 0.18, Math.abs(ny + ax * 0.52 - 0.08))
+  const feather = 1 - smoothstep(0.08, 0.15, Math.abs(ny + ax * 0.42 + 0.24))
+  const wings = Math.max(sweep, feather * 0.85) * (1 - smoothstep(0.66, 0.84, ax)) * smoothstep(0.10, 0.22, ax)
+  const boltX = ny < 0 ? nx + 0.10 * (ny + 0.5) : nx - 0.14 * (0.5 - ny)
+  const bolt = (1 - smoothstep(0.08, 0.14, Math.abs(boltX))) * (1 - smoothstep(0.58, 0.76, Math.abs(ny)))
+  const a = clamp01(Math.max(wings, bolt))
+  const isBolt = bolt > wings
+  return [
+    isBolt ? 255 : mix(154, 198, 1 - ax),
+    isBolt ? 236 : mix(128, 210, 1 - ax),
+    isBolt ? 128 : 255,
+    a * 255,
+  ]
+})
+
+// 5. storm_ward: arcane octagonal thunder rune shield
+icons['storm_ward'] = paintIcon((nx, ny) => {
+  const d = Math.max(Math.abs(nx), Math.abs(ny), (Math.abs(nx) + Math.abs(ny)) * 0.7071)
+  const rim = (1 - smoothstep(0.05, 0.11, Math.abs(d - 0.68)))
+  const inner = (1 - smoothstep(0.64, 0.70, d)) * 0.48
+  const bolt = (1 - smoothstep(0.06, 0.12, Math.abs(nx - (ny > 0 ? -0.10 : 0.10)))) * (1 - smoothstep(0.38, 0.50, Math.abs(ny)))
+  const a = clamp01(Math.max(rim, inner, bolt))
+  const hot = clamp01(rim + bolt)
+  return [mix(98, 224, bolt), mix(164, 245, hot), 255, a * 255]
+})
+
+await writeFile(join(output, 'Icons.luau'), '-- Adapted SkyRally art by Waku Worldwide (CC BY 4.0) and original Conclave procedural icons.\nreturn ' + lua(icons) + '\n')
+
+if (!iconsOnly) {
 const scenery = JSON.parse(await readFile('library/templates/vendaval-environment.json', 'utf8'))
 const detail: Record<string, unknown> = {}
 {
@@ -379,3 +510,4 @@ for (const id of ['conclave-arch', 'conclave-tunnel']) {
 await writeFile(join(output, 'Scenery.luau'), '-- Kenney kits (CC0) and two SkyRally meshes by Waku Worldwide (CC BY 4.0).\nreturn ' +
   lua({ ...scenery, ...detail }) + '\n')
 await writeFile('library/templates/vendaval-v3-environment.json', JSON.stringify(detail) + '\n')
+}

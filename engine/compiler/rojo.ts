@@ -54,15 +54,46 @@ export function makeRojoProject(scene: Scene, template: TemplateId) {
         $className: 'Workspace',
         FactoryScene: world,
         ...(vendaval ? {
-          Terrain: { $className: 'Terrain', Clouds: { $className: 'Clouds', $properties: { Cover: 0.53, Density: 0.55, Color: [0.94, 0.95, 1] } } },
+          Terrain: {
+            $className: 'Terrain',
+            Clouds: {
+              $className: 'Clouds',
+              $properties: isV3
+                ? { Cover: 0.58, Density: 0.68, Color: [0.64, 0.56, 0.72] }
+                : { Cover: 0.53, Density: 0.55, Color: [0.94, 0.95, 1] },
+            },
+          },
         } : {}),
       },
       Lighting: vendaval ? {
         $className: 'Lighting',
         $properties: isV3
-          ? { ClockTime: 16.25, Brightness: 2.45, Ambient: [0.42, 0.42, 0.48], OutdoorAmbient: [0.49, 0.54, 0.69], EnvironmentDiffuseScale: 0.65, EnvironmentSpecularScale: 0.52 }
+          ? {
+            ClockTime: 18.65,
+            GeographicLatitude: 38,
+            Brightness: 2.1,
+            ExposureCompensation: 0.25,
+            ShadowSoftness: 0.35,
+            Ambient: [0.24, 0.25, 0.38],
+            OutdoorAmbient: [0.34, 0.36, 0.54],
+            ColorShift_Top: [0.68, 0.60, 0.94],
+            ColorShift_Bottom: [0.96, 0.58, 0.40],
+            EnvironmentDiffuseScale: 0.85,
+            EnvironmentSpecularScale: 0.75,
+          }
           : { ClockTime: 15.3, Brightness: 2.5, Ambient: [0.46, 0.48, 0.62], OutdoorAmbient: [0.6, 0.67, 0.78] },
-        VendavalAtmosphere: { $className: 'Atmosphere', $properties: { Density: 0.225, Offset: 0.1, Color: [0.77, 0.84, 1], Decay: [0.56, 0.55, 0.68], Haze: 0.75, Glare: 0.08 } },
+        VendavalAtmosphere: {
+          $className: 'Atmosphere',
+          $properties: isV3
+            ? { Density: 0.30, Offset: 0.22, Color: [0.36, 0.40, 0.64], Decay: [0.88, 0.48, 0.42], Haze: 2.2, Glare: 0.45 }
+            : { Density: 0.225, Offset: 0.1, Color: [0.77, 0.84, 1], Decay: [0.56, 0.55, 0.68], Haze: 0.75, Glare: 0.08 },
+        },
+        ...(isV3 ? {
+          VendavalTwilightSky: { $className: 'Sky', $properties: { CelestialBodiesShown: true, StarCount: 3500, MoonAngularSize: 18, SunAngularSize: 14 } },
+          VendavalSunRays: { $className: 'SunRaysEffect', $properties: { Intensity: 0.11, Spread: 0.85 } },
+          VendavalBloom: { $className: 'BloomEffect', $properties: { Intensity: 0.50, Size: 24, Threshold: 1.15 } },
+          VendavalColor: { $className: 'ColorCorrectionEffect', $properties: { Brightness: 0.03, Contrast: 0.12, Saturation: 0.18, TintColor: [0.97, 0.96, 1.0] } },
+        } : {}),
       } : { $className: 'Lighting', $properties: { ClockTime: 14, Brightness: 2, Ambient: [0.48, 0.48, 0.55] } },
       ServerScriptService: { $className: 'ServerScriptService', $path: 'src/server' },
       ...(template !== 'blank' ? { StarterPlayer: { StarterPlayerScripts: { $path: 'src/client' } } } : {}),

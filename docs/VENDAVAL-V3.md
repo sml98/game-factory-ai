@@ -4,17 +4,18 @@ Prévia privada local da reconstrução. A V2 continua recuperável pelo tag `ve
 
 ## Teste local
 
-Abra `.factory/demo/vendaval-v3/game.rbxl` no Roblox Studio e pressione **F5**. O avatar caminha pelo santuário e pode usar os personagens e portais com **E**. **Montarias** abre a coleção. **Treinar** inicia uma corrida solo no circuito de duas voltas. Para a ranqueada, inicie **Servidor e Clientes** com dois clientes e entre na fila em ambos.
+Abra `.factory/demo/vendaval-v3/game.rbxl` no Roblox Studio e pressione **F5**. Use os personagens, portais e dragões de exposição com **E** ou toque no prompt. **Montarias** abre a coleção, **Aparência** permite equipar skins, selas e o lenço do piloto, e **Poderes** lista efeitos, energia e recargas. **Treinar** monta o piloto no terraço e aguarda o comando de decolagem. Para a ranqueada, inicie **Servidor e Clientes** com dois clientes e entre na fila em ambos.
 
 | Ação | Teclado, mouse e controle | Celular |
 |---|---|---|
-| Virar, subir e mergulhar | A/D, W/S ou analógico esquerdo | Deslizar no lado esquerdo |
+| Virar, subir e mergulhar | A/D, W/S ou analógico esquerdo | Manche de voo |
+| Acelerar e desacelerar | R/F ou RT/LT | Segurar Acelerar ou Desacelerar |
 | Mover a câmera | Arrastar com o botão direito | Deslizar no lado direito |
 | Planar | Shift ou LB | Botão Planar |
 | Frear | Ctrl | Botão Frear |
 | Boost e habilidades | Espaço e 1/2/3 ou A e X/Y/B do controle | Tocar no HUD |
 
-O auxílio de direção orienta a montaria em direção ao portal quando o piloto solta o controle. O percurso principal é largo. As rotas verdes são estreitas e dão impulso. Vento, aceleração, velocidade e energia mudam durante o voo. Os resultados aparecem após a chegada e o santuário recebe os jogadores novamente ao fim da contagem.
+O treino usa direção manual. Na ranqueada, o auxílio de direção orienta a montaria em direção ao portal quando o piloto solta o controle. O percurso principal passa por cinco paisagens marcantes. As rotas verdes são estreitas e dão impulso. O santuário tem baias com demonstrações elementais, uma oficina, o Salão dos Elementos e bancos na Varanda das Lanternas. A varanda usa o chat de proximidade nativo para jogadores elegíveis quando a voz da experiência está habilitada. [Chat de voz do Roblox](https://create.roblox.com/docs/chat/voice-chat).
 
 ## Auditoria da V2
 
@@ -53,7 +54,7 @@ O conversor preserva normais, UV, material, bind pose e pesos e baixa a resoluç
 
 `npm run assets:vendaval-v3 -- --download` restaura as fontes fixadas em cache, valida tamanho e SHA-256 e reconstrói os recursos. `npm run demo` usa o resultado versionado. Os créditos e a lista exata de arquivos estão no ZIP. [Manifesto e atribuições](../third-party/vendaval-v3/README.md).
 
-O Conclave tem uma experiência de teste publicada com acesso restrito ao proprietário e aos colaboradores, suporte a telefone e **Allow Mesh / Image APIs** habilitado. A entrada em um telefone físico e o acesso por uma segunda conta ainda precisam ser testados. [Abrir o teste privado](https://www.roblox.com/games/111765164413992).
+O Conclave tem uma cópia privada com telefone e **Allow Mesh / Image APIs** habilitados. A rodada anterior foi aberta e avaliada no Android pelo operador. A revisão de toque, monta e exposição requer um novo teste em aparelho físico. [Abrir o teste privado para celular](https://www.roblox.com/games/85140471911624).
 
 A alternativa de importação nativa parte dos GLBs da fonte. Use **File → Import**, confira a escala, os ossos e os mapas e escolha o criador da experiência privada. Para uso persistente por outros jogadores, o criador precisa aceitar a criação das malhas e mapas sob a própria conta ou grupo e dar à experiência acesso a eles. Os IDs de assets hospedados pelo SkyRally têm permissões próprias. [Importador do Studio](https://create.roblox.com/docs/studio/importer).
 
@@ -73,3 +74,7 @@ A alternativa de importação nativa parte dos GLBs da fonte. Use **File → Imp
 | Roblox Studio 0.748.0.7481526 | Dois clientes confirmaram três montarias com Bone e SurfaceAppearance no santuário. As duas montarias de corrida moveram 15 e 31 ossos durante a janela observada. Os clientes receberam habilidades, completaram os 20 cruzamentos, receberam 30 e 26 fichas, viram a classificação e voltaram ao santuário. |
 
 A evidência de dois clientes usa o Roblox Studio local e o harness `tests/vendaval-v3-studio.luau`. A captura em `.factory/demo/vendaval-v3/evidencias/corrida-studio.jpg` foi tirada durante a segunda volta. O teste executou duas das nove habilidades nesse ambiente. A suavidade percebida, o equilíbrio das nove habilidades e o visual comercial seguem para avaliação manual.
+
+Na revisão 3 do painel, o arquivo compilado tem 586 objetos e SHA-256 `73ea6051df83712e57620d76f083a046b3548074e2d34637420833ff9ff28349`. O ensaio atualizado verificou as três exposições animadas, a aplicação de skin e lenço, a largada manual, a desaceleração, a saída do treino e uma corrida completa com dois clientes. A captura `.factory/demo/vendaval-v3/evidencias/corrida-revisao-mobile-studio.jpg` registra a primeira volta. O toque e o chat de voz ainda precisam de avaliação em celular físico nesta revisão.
+
+Na revisão final (`2026-12-02`, Fase 6), a **Cidadela das Correntes** passou a ter **504 objetos** com terraço sólido nivelado (`Y = 82.0`), vias/pátios colidíveis, 10 NPCs assentados via raycast, ZERO props flutuando, **3 pontes medievais caminháveis** (`Ponte do Berçário`, `Ponte das Asas` e `Ponte da Decolagem` até a pista de lançamento), **Ilha do Berçário** (`Berçário de Ovos` com adoção/incubação de ovos e pets dragão bebê/jovem) e **Ilha das Asas** (`Vitrine de Asas` com voo pessoal no santuário via duplo `Espaço` ou botão `Voar (Asas)`). A física de montaria foi travada diretamente no osso da coluna (`Models.Dragon.saddle()`) em `Models.luau`/`Rider.client.luau` sem conflito de `CFrame` no servidor, a origem do sopro em `mouth()` foi alinhada aos dentes/mandíbulas reais e a interface recebeu `ConclaveDock` retrátil no topo direito mais pílula customizada de `ProximityPrompt` no rodapé central. O RBXL final em `.factory/demo/vendaval-v3/game.rbxl` tem **5.282.000 bytes** e SHA-256 `4525259aa6a1cc824362609323b8450bb3e51f4dd1c37d97d1ec978819faf8ca` (`game.rbxlx` com **6.159.241 bytes** e SHA-256 `39e728af29fb19e2d9e0c6c6500d8e2d4dd1c76406ca2f5058ae748a84a93dcb`), aprovado em `npm run check`, `npm test` (7/7) e `npm run demo` (Lune 0.11.2, 52,72 s), e validado visualmente em Play Solo ao vivo via Roblox Studio MCP em `.factory/demo/vendaval-v3/Vendaval-V3-Live.rbxl` (`.factory/recovery/antigravity-checkpoint-20261201/mcp-captures-v4/v4-01`..`v4-08.jpg`).

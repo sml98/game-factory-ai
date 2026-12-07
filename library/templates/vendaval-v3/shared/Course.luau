@@ -22,7 +22,7 @@ end
 function Course.sweep(scene: Instance): Flight.Sweep
 	local cast = RaycastParams.new()
 	cast.FilterType = Enum.RaycastFilterType.Include
-	cast.FilterDescendantsInstances = {assert(scene:FindFirstChild("Obstáculos de pedra", true))}
+	cast.FilterDescendantsInstances = {scene}
 	cast.RespectCanCollide = true
 	return function(origin, displacement)
 		local impact = workspace:Spherecast(origin, Flight.sensorRadius, displacement, cast)
