@@ -24,6 +24,7 @@ local Boost = require(shared.BoostRules)
 local Air = require(shared.AirFxRules)
 local Spring = require(shared.Spring)
 local Collection = require(shared.Collection)
+local RaceFlow = require(shared.RaceFlowRules)
 local Gui = require(shared:WaitForChild("Interface"))
 local Audio = require(shared.Audio)
 local world = workspace:WaitForChild("FactoryScene")
@@ -162,6 +163,8 @@ local previewAt = CFrame.identity
 local previewEpoch = 0
 local previewLookKey = ""
 local viewport: ViewportFrame?
+local againButton: TextButton?
+local hubButton: TextButton?
 
 -- Custom sleek bottom-center ProximityPrompt pill (never covers player, NPCs, or dragons)
 local activePrompt: ProximityPrompt? = nil
@@ -243,6 +246,7 @@ local function closeCard()
 	if previewWing then previewWing.destroy(); previewWing = nil end
 	if card then card:Destroy() end
 	card, previewDragon, viewport = nil, nil, nil
+	againButton, hubButton = nil, nil
 end
 
 local function showMount()
@@ -865,6 +869,20 @@ events.OnClientEvent:Connect(function(action, data)
 		queued = data
 		queueButton.Text = if queued then "Sair" else "Ranqueada"
 		if queued then note("Inscrição confirmada. Aguardando outro piloto.") end
+	elseif action == "queue_solo" then
+		-- Solo in the ranked queue for 30 s: offer solo practice. Only shows
+		-- when no menu card is open; the server re-offers every 30 s.
+		if queued and not currentSection then
+			closeCard()
+			local panel = Gui.panel(screen, UDim2.fromOffset(342, 150), UDim2.fromScale(0.5, 0.5))
+			panel.Name = "V3QueueSolo"
+			panel.AnchorPoint = Vector2.new(0.5, 0.5)
+			card = panel
+			Gui.text(panel, "Ninguém entrou há 30 s.", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 13), 20, true)
+			Gui.text(panel, "Treine sozinho ou continue na fila.", UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, 55), 15, true)
+			Gui.button(panel, "Treinar agora", UDim2.fromOffset(158, 38), UDim2.fromOffset(8, 95), function() send("practice") end)
+			Gui.button(panel, "Continuar esperando", UDim2.fromOffset(158, 38), UDim2.fromOffset(176, 95), function() closeCard() end)
+		end
 	elseif action == "station" then
 		showSection(data)
 	elseif action == "notice" then
@@ -971,7 +989,12 @@ events.OnClientEvent:Connect(function(action, data)
 		Gui.text(panel, table.concat(rows, "\n"), UDim2.new(1, -30, 0, 96), UDim2.fromOffset(15, 60), 15)
 		local gain = Gui.text(panel, "+" .. data.tokens .. " fichas", UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, 156), 20, true)
 		gain.TextColor3 = Color3.fromRGB(231, 184, 103)
-		Gui.button(panel, "Voltar ao santuário", UDim2.fromOffset(214, 38), UDim2.fromOffset(64, 195), function() send("return") end)
+		againButton = Gui.button(panel, "Correr de novo", UDim2.fromOffset(158, 38), UDim2.fromOffset(8, 195), function() send("vote", "again") end)
+		hubButton = Gui.button(panel, "Voltar ao santuário", UDim2.fromOffset(158, 38), UDim2.fromOffset(176, 195), function() send("vote", "hub") end)
+	elseif action == "vote" then
+		-- Live vote tally on the result card (solo shows the idle labels).
+		if againButton then againButton.Text = RaceFlow.voteLabel("Correr de novo", "De novo", data.again, data.humans) end
+		if hubButton then hubButton.Text = RaceFlow.voteLabel("Voltar ao santuário", "Santuário", data.hub, data.humans) end
 	elseif action == "lobby" then
 		closeCard()
 		clearRace()
