@@ -97,6 +97,7 @@ local function withRetry(store: Store, call: () -> (boolean, any)): (boolean, an
 		end
 		if attempt <= #delays then
 			sleep(delays[attempt])
+		end
 	end
 	return false, nil
 end
