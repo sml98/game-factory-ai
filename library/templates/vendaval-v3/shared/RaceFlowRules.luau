@@ -1,4 +1,10 @@
 --!strict
+-- WIRED IN V3 (2026-12-07, Fase 1): Race.server uses canVote/tally/decide/voteLabel,
+-- raceEndStep and DNF_SECONDS for the rematch vote after results. The remaining
+-- helpers (PER_GROUP, qaPerGroup, joinStep, canResume, fieldHomeStep, abandoned,
+-- returnFrame, freeSlot, botsAhead, lobbyText/lobbyBusyText/lobbyHolds, dnfText,
+-- fieldHomeText) are reserved for the future per-group/bot phases and are
+-- intentionally NOT wired yet; do not call them from V3 code until that phase lands.
 -- Race flow rules with more than one human on a server (TEST_LIST L16, L19, L28, L30, L31, L32; LAUNCH_PROGRESSION
 -- section 6). Pure: no Instances, no clock, specced in tools/tests/raceflow_spec.luau. Shared by the server
 -- (TrackDirector: the DNF deadline, FLY AGAIN / HUB votes, the portal lobby, the return frame at the zone's arch;
