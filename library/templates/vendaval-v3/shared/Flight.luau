@@ -7,6 +7,9 @@ Flight.maxSpeed = 155
 Flight.laps = 2
 Flight.limit = 160
 Flight.sensorRadius = 2.6
+-- Ranked AFK: seconds without any meaningful input change before the server
+-- marks the racer DNF (see Race.server). Solo practice never uses this.
+Flight.AFK_SECONDS = 10
 
 export type Input = {turn: number, pitch: number, glide: boolean, brake: boolean, throttle: number}
 export type Gate = {frame: CFrame, width: number, height: number, shortcut: boolean}
@@ -24,6 +27,30 @@ end
 
 function Flight.input(turn: any, pitch: any, glide: any, brake: any, throttle: any?): Input
 	return {turn = axis(turn), pitch = axis(pitch), glide = glide == true, brake = brake == true, throttle = axis(throttle)}
+end
+
+-- True when the new input differs meaningfully from the previous one. Holding the
+-- stick still (or sending the same neutral packet) is not activity.
+function Flight.inputChanged(previous: Input, next: Input): boolean
+	return math.abs(next.turn - previous.turn) > 0.05
+		or math.abs(next.pitch - previous.pitch) > 0.05
+		or math.abs(next.throttle - previous.throttle) > 0.05
+		or next.glide ~= previous.glide
+		or next.brake ~= previous.brake
+end
+
+function Flight.isAfk(lastActive: number, now: number): boolean
+	return now - lastActive >= Flight.AFK_SECONDS
+end
+
+-- True when any control is meaningfully engaged (holding throttle or the stick
+-- counts as activity, even if the value does not change between packets).
+function Flight.isActive(input: Input): boolean
+	return math.abs(input.turn) > 0.05
+		or math.abs(input.pitch) > 0.05
+		or math.abs(input.throttle) > 0.05
+		or input.glide
+		or input.brake
 end
 
 function Flight.alpha(rate: number, dt: number): number
