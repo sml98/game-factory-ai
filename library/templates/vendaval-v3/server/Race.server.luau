@@ -3,7 +3,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
-local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local shared = ReplicatedStorage:WaitForChild("VendavalV3Shared")
 local Flight = require(shared.Flight)
@@ -13,6 +12,7 @@ local Stream = require(shared.RacerStreamRules)
 local RaceFlow = require(shared.RaceFlowRules)
 local IslandTransit = require(shared.IslandTransit)
 local Commerce = require(script.Parent.CommerceConfig)
+local ProfileStore = require(script.Parent.ProfileStore)
 local scene = workspace:WaitForChild("FactoryScene")
 local gates, pads, start, destination = Course.markers(scene)
 local touchdown = (scene:FindFirstChild("V3Touchdown", true) :: BasePart).Position
@@ -43,15 +43,18 @@ type Profile = {
 	active: string, looks: {[string]: Look}, owned: {[string]: boolean}, tokens: number,
 	rating: number, wins: number, best: number, outfit: string?,
 	eggs: {[string]: EggProgress}?, activePet: string?, wings: string?,
-	wingLevel: number?, wingPalette: string?, receipts: {[string]: boolean}?,
+	wingLevel: number?, wingPalette: string?, receipts: {[string]: number}?,
 }
 type Racer = {
 	player: Player, slot: number, species: string, look: Look, state: Flight.State, input: Flight.Input,
-	lastMove: number, ready: number, abilityTimes: {number}, result: number?, resolved: boolean, seq: number,
+	lastMove: number, lastActive: number, ready: number, abilityTimes: {number}, result: number?, resolved: boolean, seq: number,
 	root: BasePart, humanoid: Humanoid, anchored: boolean, orientation: boolean, seated: boolean, joined: number,
 }
-type Match = {id: number, began: number, ranked: boolean, racers: {Racer}, dnfAt: number?, returning: number?}
-local storage = if RunService:IsStudio() then nil else DataStoreService:GetDataStore("VendavalConclave1")
+type Match = {id: number, began: number, ranked: boolean, racers: {Racer}, dnfAt: number?, returning: number?, votes: {[Player]: RaceFlow.Choice}}
+-- ProfileStore owns the DataStore lease (V1 Saves pattern): load claims the row,
+-- write persists under the lease, grantReceipt is atomic. Commerce stays disabled
+-- until real product IDs are configured (CommerceConfig.enabled == false).
+local store = ProfileStore.new()
 local profiles: {[Player]: Profile} = {}
 local waiting: {Player} = {}
 local riders: {[Player]: Racer} = {}
@@ -61,6 +64,7 @@ local lastNurture: {[Player]: number} = {}
 local releaseTransitIfNeeded: ((Player) -> ())? = nil
 local serial = 0
 local queueAt: number? = nil
+local soloQueueAt: number? = nil
 
 local npcRay = RaycastParams.new()
 npcRay.FilterType = Enum.RaycastFilterType.Include
@@ -211,15 +215,6 @@ for _, marker in scene:GetDescendants() do
 	seat.Parent = marker
 end
 
-local function newProfile(): Profile
-	local looks = {}
-	for key, info in Collection.dragons do looks[key] = {name = info.name, temperament = "Sereno", saddle = "couro", skin = "original"} end
-	return {
-		active = "fire", looks = looks, owned = {couro = true}, tokens = 0, rating = 1000, wins = 0, best = 0,
-		eggs = {}, activePet = nil, wings = "none", wingLevel = 1, wingPalette = "default", receipts = {},
-	}
-end
-
 local function syncPlayerAttributes(player: Player)
 	local profile = profiles[player]
 	if not profile then return end
@@ -277,21 +272,16 @@ local function outfitAvatar(player: Player, character: Model)
 end
 
 local function load(player: Player)
-	local profile = newProfile()
-	if storage then
-		local ok, data = pcall(function() return storage:GetAsync(tostring(player.UserId)) end)
-		if not ok then
-			events:FireClient(player, "notice", "Progresso temporariamente indisponível.")
-			return
-		end
-		if type(data) == "table" and type(data.looks) == "table" and type(data.tokens) == "number" then profile = data end
+	-- ProfileStore.load retries with backoff and validates the row (version + clamps).
+	-- On failure it returns nil and the player keeps no profile: never hand out a
+	-- fresh profile over stored progress, and never overwrite a future version.
+	local profile, err = store:load(player.UserId)
+	if not profile then
+		warn("Vendaval V3: falha ao carregar perfil", player.UserId, err)
+		events:FireClient(player, "notice", "Progresso temporariamente indisponível.")
+		return
 	end
 	if player.Parent == Players then
-		profile.eggs = profile.eggs or {}
-		profile.wings = profile.wings or "none"
-		profile.wingLevel = math.clamp(profile.wingLevel or 1, 1, #Collection.wingUpgrades)
-		profile.wingPalette = profile.wingPalette or "default"
-		profile.receipts = profile.receipts or {}
 		if Commerce.enabled then
 			for passKey, passCfg in Commerce.passes do
 				if passCfg.id > 0 and not profile.owned["pass:" .. passKey] then
@@ -318,11 +308,10 @@ end
 
 local function save(player: Player)
 	local profile = profiles[player]
-	if storage and profile then
-		local ok, message = pcall(function()
-			storage:SetAsync(tostring(player.UserId), profile)
-		end)
-		if not ok then warn("Vendaval V3: falha ao salvar perfil", message) end
+	if profile then
+		if not store:write(player.UserId, profile, false) then
+			warn("Vendaval V3: falha ao salvar perfil", player.UserId)
+		end
 	end
 end
 
@@ -336,7 +325,7 @@ end
 local function join(group: {Player}, ranked: boolean)
 	serial += 1
 	local time = workspace:GetServerTimeNow()
-	local match: Match = {id = serial, began = time + 4, ranked = ranked, racers = {}, dnfAt = nil, returning = nil}
+	local match: Match = {id = serial, began = time + 4, ranked = ranked, racers = {}, dnfAt = nil, returning = nil, votes = {}}
 	for i, player in group do
 		local profile = profiles[player]
 		local character = player.Character
@@ -355,7 +344,7 @@ local function join(group: {Player}, ranked: boolean)
 		local species = profile.active
 		local racer: Racer = {
 			player = player, slot = i, state = Flight.begin(facing, not ranked), species = species, look = table.clone(profile.looks[species]),
-			input = Flight.input(0, 0, false, false), lastMove = 0, ready = match.began, joined = time,
+			input = Flight.input(0, 0, false, false), lastMove = 0, lastActive = os.clock(), ready = match.began, joined = time,
 			abilityTimes = {0, 0, 0}, result = nil, resolved = false, seq = 0, root = root,
 			humanoid = human, anchored = root.Anchored, orientation = human.AutoRotate, seated = human.Sit,
 		}
@@ -397,6 +386,7 @@ end
 
 local function results(match: Match, time: number)
 	match.returning = time + 8
+	match.votes = {}
 	local ordered = table.clone(match.racers)
 	table.sort(ordered, function(a, b)
 		if a.result == b.result then return a.slot < b.slot end
@@ -441,6 +431,51 @@ local function results(match: Match, time: number)
 	end
 end
 
+-- Returns every racer of a finished match to the sanctuary and drops the match.
+local function finishReturn(match: Match)
+	for _, racer in match.racers do
+		if riders[racer.player] == racer then
+			returnRacer(racer)
+		end
+	end
+	local index = table.find(matches, match)
+	if index then
+		table.remove(matches, index)
+	end
+end
+
+-- Starts a new match with the same group right away (rematch vote). The old
+-- riders are released without teleporting: join() re-seats whoever still qualifies
+-- (profile, living character); anyone who fails to join stays standing at the
+-- start line with their avatar state restored instead of stuck anchored.
+local function rematch(match: Match)
+	local group = {}
+	for _, racer in match.racers do
+		local player = racer.player
+		if player.Parent == Players and profiles[player] and player.Character then
+			table.insert(group, player)
+		end
+	end
+	local index = table.find(matches, match)
+	if index then
+		table.remove(matches, index)
+	end
+	for _, racer in match.racers do
+		if riders[racer.player] == racer then
+			riders[racer.player] = nil
+			racer.player:SetAttribute("V3InRace", false)
+			if racer.root:IsDescendantOf(workspace) and racer.player.Character == racer.root.Parent then
+				racer.root.Anchored = racer.anchored
+				racer.humanoid.AutoRotate = racer.orientation
+				racer.humanoid.Sit = racer.seated
+			end
+		end
+	end
+	if #group > 0 then
+		join(group, match.ranked)
+	end
+end
+
 local function affect(source: Racer, target: Racer, strength: number)
 	if target.state.ward > 0 then return false end
 	target.state.slow = math.min(1.6, math.max(target.state.slow, strength))
@@ -451,6 +486,7 @@ end
 local function castPower(player: Player, index: any)
 	local racer = riders[player]
 	if not racer or racer.resolved or type(index) ~= "number" or index % 1 ~= 0 then return end
+	racer.lastActive = os.clock()
 	local power = Collection.loadout[racer.species][index]
 	local now = workspace:GetServerTimeNow()
 	local match = matchFor(player)
@@ -520,7 +556,10 @@ command.OnServerEvent:Connect(function(player, phase, data)
 	if phase == "power" then castPower(player, data); return end
 	if phase == "boost" then
 		local racer = riders[player]
-		if racer and not racer.resolved and racer.state.boost <= 0 and racer.state.mode == "Cruise" then Flight.boost(racer.state, 0.92, 32) end
+		if racer and not racer.resolved and racer.state.boost <= 0 and racer.state.mode == "Cruise" then
+			racer.lastActive = os.clock()
+			Flight.boost(racer.state, 0.92, 32)
+		end
 		return
 	end
 	if phase == "return" then
@@ -533,6 +572,39 @@ command.OnServerEvent:Connect(function(player, phase, data)
 				local index = table.find(matches, match)
 				if index then table.remove(matches, index) end
 				returnRacer(racer)
+			end
+		end
+		return
+	end
+	if phase == "vote" then
+		-- Rematch vote after results (RaceFlowRules.canVote/tally/decide). Only a
+		-- racer who finished (or went DNF) may vote, while the result card is up.
+		-- Solo: one vote decides at once. Group: unanimity acts immediately;
+		-- otherwise the return timer decides by majority (see Heartbeat).
+		local racer = riders[player]
+		local match = matchFor(player)
+		if racer and match and racer.resolved and match.returning then
+			local choice = if data == "again" or data == "hub" then data else nil
+			if choice and RaceFlow.canVote(choice, true, nil) then
+				match.votes[player] = choice
+				local present = {}
+				for _, r in match.racers do
+					if r.player.Parent == Players then
+						table.insert(present, r.player)
+					end
+				end
+				local again, hub = RaceFlow.tally(match.votes, present)
+				for _, r in match.racers do
+					if r.player.Parent == Players then
+						events:FireClient(r.player, "vote", { again = again, hub = hub, humans = #present })
+					end
+				end
+				local decision = RaceFlow.decide(again, hub, #present, false)
+				if decision == "again" then
+					rematch(match)
+				elseif decision == "hub" then
+					finishReturn(match)
+				end
 			end
 		end
 		return
@@ -733,7 +805,13 @@ inputs.OnServerEvent:Connect(function(player, matchId, seq, x, y, glide, brake, 
 	local now = os.clock()
 	if now - racer.lastMove < 1 / 42 then return end
 	racer.seq, racer.lastMove = seq, now
-	racer.input = Flight.input(x, y, glide, brake, throttle)
+	local newInput = Flight.input(x, y, glide, brake, throttle)
+	-- Activity is a changed input OR any control held engaged. Neutral packets
+	-- alone never refresh lastActive, so an idle ranked racer goes AFK (below).
+	if Flight.inputChanged(racer.input, newInput) or Flight.isActive(newInput) then
+		racer.lastActive = now
+	end
+	racer.input = newInput
 end)
 
 Players.PlayerAdded:Connect(load)
@@ -747,33 +825,39 @@ Players.PlayerRemoving:Connect(function(player)
 	lastCommand[player] = nil
 	lastNurture[player] = nil
 	lastWingState[player] = nil
-	save(player)
+	local leavingProfile = profiles[player]
+	if leavingProfile then
+		if not store:write(player.UserId, leavingProfile, true) then
+			warn("Vendaval V3: falha ao salvar perfil na saída", player.UserId)
+		end
+	end
 	profiles[player] = nil
 end)
 
 -- Servidor só ativa ProcessReceipt e compra de passes quando Commerce.enabled == true e houver IDs reais > 0.
+-- O recibo e as fichas são persistidos juntos, atomicamente, por ProfileStore.grantReceipt
+-- (um único UpdateAsync). PurchaseGranted só é devolvido DEPOIS da persistência durável
+-- confirmada; qualquer falha devolve NotProcessedYet e o Roblox reentrega a compra,
+-- sem double-grant: a segunda entrega encontra o recibo já marcado e é "duplicate".
 local hasActiveProducts = false
 for _, p in Commerce.products do if p.id > 0 then hasActiveProducts = true end end
 if Commerce.enabled and hasActiveProducts then
 	MarketplaceService.ProcessReceipt = function(info)
 		local player = Players:GetPlayerByUserId(info.PlayerId)
-		local profile = if player then profiles[player] else nil
-		if not player or not profile then return Enum.ProductPurchaseDecision.NotProcessedYet end
-		profile.receipts = profile.receipts or {}
-		local receiptId = tostring(info.PurchaseId)
-		if profile.receipts[receiptId] then
+		if not player or not profiles[player] then return Enum.ProductPurchaseDecision.NotProcessedYet end
+		local outcome, granted, updated = store:grantReceipt(player.UserId, tostring(info.PurchaseId), info.ProductId, Commerce.products)
+		if outcome == "granted" or outcome == "duplicate" then
+			if updated then
+				profiles[player] = updated
+				syncPlayerAttributes(player)
+				events:FireClient(player, "profile", updated)
+			end
+			if outcome == "granted" then
+				events:FireClient(player, "notice", "+" .. granted .. " fichas recebidas!")
+			end
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
-		for _, prod in Commerce.products do
-			if prod.id == info.ProductId then
-				profile.receipts[receiptId] = true
-				profile.tokens += prod.tokens
-				events:FireClient(player, "profile", profile)
-				events:FireClient(player, "notice", "+" .. prod.tokens .. " fichas recebidas!")
-				task.spawn(save, player)
-				return Enum.ProductPurchaseDecision.PurchaseGranted
-			end
-		end
+		warn("Vendaval V3: recibo não processado", info.PurchaseId, outcome)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 end
@@ -1368,6 +1452,17 @@ RunService.Heartbeat:Connect(function(delta)
 	local now = workspace:GetServerTimeNow()
 	if stepTransit then stepTransit(now) end
 	if #waiting < 2 then queueAt = nil end
+	-- Solo in the ranked queue: every 30 s offer solo practice instead of waiting
+	-- forever. No bots in this phase; the player can keep waiting if they prefer.
+	if #waiting == 1 and not queueAt then
+		if not soloQueueAt then soloQueueAt = now + 30 end
+		if now >= soloQueueAt then
+			events:FireClient(waiting[1], "queue_solo", { waited = 30 })
+			soloQueueAt = now + 30
+		end
+	else
+		soloQueueAt = nil
+	end
 	if queueAt and now >= queueAt then
 		local group = {}
 		while #waiting > 0 and #group < 8 do table.insert(group, table.remove(waiting, 1)) end
@@ -1382,8 +1477,20 @@ RunService.Heartbeat:Connect(function(delta)
 		local match = matches[i]
 		if match.returning then
 			if now >= match.returning then
-				for _, racer in match.racers do returnRacer(racer) end
-				table.remove(matches, i)
+				-- Vote window expired: majority wins (again only with more than
+				-- half), otherwise everyone returns to the sanctuary.
+				local present = {}
+				for _, r in match.racers do
+					if r.player.Parent == Players then
+						table.insert(present, r.player)
+					end
+				end
+				local again, hub = RaceFlow.tally(match.votes or {}, present)
+				if RaceFlow.decide(again, hub, #present, true) == "again" then
+					rematch(match)
+				else
+					finishReturn(match)
+				end
 			end
 			continue
 		end
@@ -1413,9 +1520,21 @@ RunService.Heartbeat:Connect(function(delta)
 			end
 			anyDone = anyDone or racer.result ~= nil
 			allDone = allDone and racer.resolved and (state.mode ~= "Landing" or racer.player.Parent ~= Players)
+			-- AFK (ranked only, never solo practice): no meaningful input for
+			-- Flight.AFK_SECONDS after the start marks the racer DNF instead of
+			-- letting the auto-steer fly the course alone and earn tokens.
+			if match.ranked and not racer.resolved and now >= match.began and state.mode ~= "Landing"
+				and Flight.isAfk(racer.lastActive, os.clock()) then
+				racer.resolved = true
+				racer.result = nil
+				if racer.player.Parent == Players then
+					events:FireClient(racer.player, "notice", "Sem comandos por 10 s: marcado como DNF.")
+					events:FireClient(racer.player, "course", "afk")
+				end
+			end
 		end
 		local nextAction = RaceFlow.raceEndStep(allDone, anyDone, now, match.dnfAt, false)
-		if nextAction == "dnf" then match.dnfAt = now + 24 end
+		if nextAction == "dnf" then match.dnfAt = now + RaceFlow.DNF_SECONDS end
 		if nextAction == "return" or nextAction == "timeout" then results(match, now); continue end
 		if broadcast >= 1 / 24 then
 			local ids, cfs, board = {}, {}, {}

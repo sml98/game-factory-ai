@@ -31,6 +31,18 @@ local heading = practice.yaw
 for _ = 1, 30 do Flight.step(practice, Flight.input(0.7, 0.45, false, false), gates) end
 assert(practice.yaw ~= heading and practice.pitch > 0.1, "O manche controla inclinação e direção")
 assert(Flight.input(0, 0, false, false, 0/0).throttle == 0)
+-- AFK rules (pure part): neutral packets are not activity, a held control is.
+-- NOTE: the neutral-input race below still finishes at the Flight.step level on
+-- purpose (physics). The AFK DNF is enforced server-side (Race.server, ranked
+-- only) so an idle client can no longer ride the auto-steer to the line.
+assert(not Flight.isActive(Flight.input(0, 0, false, false)))
+assert(Flight.isActive(Flight.input(0, 0, false, false, 1)))
+assert(Flight.isActive(Flight.input(0.2, 0, false, false)))
+assert(not Flight.inputChanged(Flight.input(0, 0, false, false), Flight.input(0, 0, false, false)))
+assert(Flight.inputChanged(Flight.input(0, 0, false, false), Flight.input(0.5, 0, false, false)))
+assert(Flight.inputChanged(Flight.input(0, 0, false, false, 1), Flight.input(0, 0, false, false, 0.9)))
+assert(not Flight.isAfk(0, 9.9) and Flight.isAfk(0, 10) and Flight.isAfk(0, 42))
+assert(Flight.AFK_SECONDS == 10)
 local touchdown = V.new(table.unpack(named.V3Touchdown.position))
 assert(Flight.input(math.huge, 0 / 0, 1, {}).turn == 0)
 assert(Flight.input("0.9", 2, true, false).pitch == 1)
